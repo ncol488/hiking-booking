@@ -5,7 +5,6 @@
 Team Name:  
 Project Name: 
 Course: 
-Professor:  
 Date:  
 Deliverable: 1  
 
