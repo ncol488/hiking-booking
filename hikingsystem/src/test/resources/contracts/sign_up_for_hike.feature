@@ -39,3 +39,4 @@ Feature: Sign Up For Hike
       When a hiker with skill level "beginner" selects a hike with difficulty "expert"
       Then the hiker should see an error that the hike is too difficult
 
+#hello
