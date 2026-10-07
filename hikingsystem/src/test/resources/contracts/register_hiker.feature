@@ -1,5 +1,6 @@
 Feature: Register Hiker
   Register Hiker should create a new hiker profile when valid invitation code used, valid personal details submitted, and liability waiver accepted
+
     #positive scenarios
   Scenario : Successful registration for an adult hiker
     Given the member accesses the registration page with a valid invitation code
