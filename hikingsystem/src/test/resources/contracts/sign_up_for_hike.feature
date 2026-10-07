@@ -1,7 +1,6 @@
 Feature: Sign Up For Hike
   Sign up for hike should sign a hiker up for a hike with available spots or add them to the waitlist if the hike is full.
 
-
   Background:
     Given a hiker with an active membership is signed in
     And a hike identified by hikeId exists
@@ -38,5 +37,3 @@ Feature: Sign Up For Hike
       Given a hiker selects an open hike
       When a hiker with skill level "beginner" selects a hike with difficulty "expert"
       Then the hiker should see an error that the hike is too difficult
-
-#hello
