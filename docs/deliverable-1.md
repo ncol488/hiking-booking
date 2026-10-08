@@ -52,6 +52,33 @@ Deliverable: 1
 
 ## Use Case Analysis
 
+Sign Up for Hike:
+
+## Use Case 5: Sign Up for Hike
+
+| **Primary actor:** | Hiker |
+|---|---|
+| **Precondition:** | • Signed-in hiker with active membership<br>• There is an existing hike identified by `hikeId` |
+| **Steps:** | 1. Hiker selects an open hike whose difficulty is at most one level above their skill level.<br>2. System shows the hike information, the organizer, and the number of spots remaining and asks for confirmation.<br>3. Hiker confirms sign up.<br>4. If a spot is available, system confirms the sign-up. If it was the last spot, the hike becomes full.<br>4a. If the hike is full, system adds the sign-up to the waitlist in order of sign-up.<br>5. System emails the hiker the confirmation or waitlist position. |
+| **Postcondition:** | • The hiker has a confirmed or waitlisted sign-up for the hike.<br>• The hike is full if its last spot was taken.<br>• The hiker was emailed. |
+
+## Use Case 6: Cancel Sign-Up
+
+| **Primary actor:** | Hiker |
+|---|---|
+| **Precondition:** | • Signed-in hiker.<br>• Hiker has a confirmed or waitlisted sign-up for a hike whose registration deadline has not passed. |
+| **Steps:** | 1. Hiker selects one of their waitlisted or confirmed sign-ups to cancel.<br>2. System asks for confirmation.<br>3. Hiker confirms the cancellation.<br>4. System cancels the sign-up.<br>5. If there is a waitlist, the system notifies the first waitlisted hiker.<br>6. If there is no waitlist, the system updates the number of spots remaining if the registration deadline has not passed. |
+| **Postcondition:** | • The sign-up was cancelled.<br>• If a spot was freed, the first waitlisted hiker was signed up and notified; otherwise, the hike is open if it had been full. |
+
+## Use Case 7: Update Hiker
+
+| **Primary actor:** | Hiker or Administrator |
+|---|---|
+| **Precondition:** | • Signed-in hiker or Administrator with active membership.<br>• An existing hiker. |
+| **Steps:** | 1. Hiker selects to update their information.<br>2. System presents a form with the current information.<br>3. Hiker modifies and submits the information.<br>4. System updates the hiker's information. |
+| **Alternative:** | 1. Administrator selects a hiker to update their information.<br>2. System presents a form with the hiker's current information.<br>3. Administrator changes the membership status and/or records the certification (number, issue date, expiry date) and/or the organizer level, and submits.<br>4. System validates and updates the hiker's information.<br>5. If the hiker's organizer level is updated, then the hiker becomes a hike organizer. |
+| **Postcondition:** | • The hiker's information was updated.<br>• If an organizer level was recorded, the hiker is now a hiking organizer. |
+
 
 Use Case 9 — Send Hike Reminder
 Primary Actor: CAR-HMS
