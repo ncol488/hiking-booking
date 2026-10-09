@@ -26,6 +26,20 @@ Deliverable: 1
 
 ## Assumptions
 
+- Send Hike Reminder: We assume that each confirmed hiker receives one reminder on the day before the hike, at a time determined by the system. 
+
+- Send Hike Reminder: We assume that any forecast indicating rain or snow is sufficient for a weather warning to be included in the reminder, since no precipitation threshold is specified.   
+
+- Create Hike: We assume that the required hike information consists of the attributes defined for a hike: title, description, trail, start date and time, expected duration, registration deadline, and capacity.    
+
+- Close Hike: We assume that a hike is closed automatically by the system when its registration deadline is reached, without requiring a user to manually close it.  
+
+- Browse Hikes: We assume that a hike “matches” a signed-in hiker’s skill level when the hike difficulty is at the hiker’s skill level or one level above, following the eligibility rule. 
+
+- Generate Trail Usage Report: We assume that a hike is included in a report when its scheduled hike date falls between the selected start and end dates, inclusive.  
+
+- Generate Trail Usage Report: We assume that “number of participants” refers to the total number of confirmed participants for the hikes included in the report, rather than the number of unique hikers.
+  
 ## System Context Diagram
 
 ## Subdomains
