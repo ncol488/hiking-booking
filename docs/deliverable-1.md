@@ -2,17 +2,18 @@
 
 ## Cover Page
 
-Team Name:
+Team Name: Group 4
 
-Project Name:
+Project Name:Cairn Hiking Event Management System (CAR-HMS)
 
-Course:
+Course:SEG 3102
 
-Date:
+Date:11th Oct 2026
 
 Deliverable: 1
 
-## Executive Summary
+## Executive Summary:
+Purpose of the document
 
 ## Team and Roles
 
@@ -89,13 +90,12 @@ Deliverable: 1
 | **Steps:**         | 1. The user requests to log out of the system.<br>2. The system invalidates and terminates the active session.<br>3. The system redirects the user to the public landing view. |
 | **Postcondition:** | • The active authenticated session was terminated.                                                                                                                             |
 
-Sign Up for Hike:
 
 ## Use Case 5: Sign Up for Hike
 
 | **Primary actor:** | Hiker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Precondition:**  | • Signed-in hiker with active membership<br>• There is an existing hike identified by `hikeId`                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Precondition:**  | • Signed-in hiker with active membership<br>• There is an existing hike.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | **Steps:**         | 1. Hiker selects an open hike whose difficulty is at most one level above their skill level.<br>2. System shows the hike information, the organizer, and the number of spots remaining and asks for confirmation.<br>3. Hiker confirms sign up.<br>4. If a spot is available, system confirms the sign-up. If it was the last spot, the hike becomes full.<br>4a. If the hike is full, system adds the sign-up to the waitlist in order of sign-up.<br>5. System emails the hiker the confirmation or waitlist position. |
 | **Postcondition:** | • The hiker has a confirmed or waitlisted sign-up for the hike.<br>• The hike is full if its last spot was taken.<br>• The hiker was emailed.                                                                                                                                                                                                                                                                                                                                                                            |
 
@@ -115,7 +115,14 @@ Sign Up for Hike:
 | **Steps:**         | 1. Hiker selects to update their information.<br>2. System presents a form with the current information.<br>3. Hiker modifies and submits the information.<br>4. System updates the hiker's information.                                                                                                                                                                                                                                             |
 | **Alternative:**   | 1. Administrator selects a hiker to update their information.<br>2. System presents a form with the hiker's current information.<br>3. Administrator changes the membership status and/or records the certification (number, issue date, expiry date) and/or the organizer level, and submits.<br>4. System validates and updates the hiker's information.<br>5. If the hiker's organizer level is updated, then the hiker becomes a hike organizer. |
 | **Postcondition:** | • The hiker's information was updated.<br>• If an organizer level was recorded, the hiker is now a hiking organizer.                                                                                                                                                                                                                                                                                                                                 |
+## Use Case 8: Close Hike
 
+| **Primary actor:** |Time (deadline reached)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Precondition:**  | • The hike exists <br>• Hike status is open <br> •Hike’s registration deadline has passed
+                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Steps:**         | 1. System detects that the hike’s registration deadline has been reached.<br>2. The system sets the hike status to closed. |
+| **Postcondition:** | • The hike’s status is closed.                                                                                                                                                                                                                                                                                                                                                                            |
 Use Case 9 — Send Hike Reminder
 Primary Actor: CAR-HMS
 Supporting Actor: Weather Service
