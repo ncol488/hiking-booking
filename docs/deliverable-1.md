@@ -4,11 +4,11 @@
 
 Team Name: Group 4
 
-Product Name:Cairn Hiking Event Management System (CAR-HMS)
+Product Name: Cairn Hiking Event Management System (CAR-HMS)
 
 Professor Name: Boqi Chen
 
-Course:SEG 3102
+Course: SEG 3102
 
 Date:11th Oct 2026
 
@@ -45,6 +45,7 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 - Generate Trail Usage Report: We assume that “number of participants” refers to the total number of confirmed participants for the hikes included in the report, rather than the number of unique hikers.
   
 ## System Context Diagram
+
 
 ## Subdomains
 
@@ -126,111 +127,46 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 | **Precondition:** | • The hike exists.<br>• The hike's status is open.<br>• The hike's registration deadline has passed. |
 | **Steps:** | 1. The system detects that the hike's registration deadline has been reached.<br>2. The system sets the hike's status to closed. |
 | **Postcondition:** | • The hike's status is closed. |
-                                                                                                                                                                                                                                
-Use Case 9 — Send Hike Reminder
-Primary Actor: CAR-HMS
-Supporting Actor: Weather Service
-Preconditions
 
-- A hike exists in the system.
-- The hike is scheduled to take place the following day.
-- One or more hikers have confirmed sign-ups for the hike.
-  Main Steps
 
-1. The system identifies all hikers with confirmed sign-ups for the hike.
-2. The system requests the weather forecast for the hike date at the trail’s starting point.
-3. The system prepares a reminder for each confirmed hiker.
-4. The reminder includes the hike date, start time, trail, and starting point.
-5. If rain or snow is predicted, the system adds a weather warning to the reminder.
-6. The system emails the reminder to every hiker with a confirmed sign-up.
-   Alternative Steps
+## Use Case 9: Send Hike Reminder
 
-- If the weather forecast cannot be obtained, the system sends the reminder without a weather warning.
-  Postconditions
-- Every hiker with a confirmed sign-up has been sent a reminder.
-- If rain or snow is predicted and the forecast is available, the reminder includes a weather warning.
+| **Primary actor:** | CAR-HMS |
+|---|---|
+| **Supporting actor:** | Weather Service |
+| **Precondition:** | • A hike exists in the system.<br>• The hike is scheduled to take place the following day.<br>• One or more hikers have confirmed sign-ups for the hike. |
+| **Steps:** | 1. The system identifies all hikers with confirmed sign-ups for the hike.<br>2. The system requests the weather forecast for the hike date at the trail's starting point.<br>3. The system prepares a reminder for each confirmed hiker.<br>4. The reminder includes the hike date, start time, trail, and starting point.<br>5. If rain or snow is predicted, the system adds a weather warning to the reminder.<br>6. The system emails the reminder to every hiker with a confirmed sign-up. |
+| **Alternative:** | 1. If the weather forecast cannot be obtained, the system sends the reminder without a weather warning. |
+| **Postcondition:** | • Every hiker with a confirmed sign-up has been sent a reminder.<br>• If rain or snow is predicted and the forecast is available, the reminder includes a weather warning. |
 
-Use Case 10 — Create Hike
-Primary Actor: Hiking Organizer
-Supporting Actor: NCC Trail List
-Preconditions
 
-- A hiking organizer is signed in.
-- The organizer has a leader certification.
-- Trail information from the NCC is available.
-  Main Steps
+## Use Case 10: Create Hike
 
-1. The organizer chooses to create a new hike.
-2. The organizer selects a trail.
-3. The organizer enters the hike information.
-4. The system verifies that the selected trail is an NCC trail where hiking is permitted.
-5. The system verifies that the hike date falls within the trail’s open season.
-6. The system verifies that the registration deadline is no more than two weeks before the hike date.
-7. The system verifies that the organizer’s certification is valid on the hike date.
-8. The system verifies that the organizer’s level is equal to or higher than the difficulty of the trail.
-9. The system verifies that the hike information is valid and complete.
-10. The system assigns the hike a unique identifier.
-11. The system records the hike with an open status.
-    Alternative Steps
+| **Primary actor:** | Hiking Organizer |
+|---|---|
+| **Supporting actor:** | NCC Trail List |
+| **Precondition:** | • A hiking organizer is signed in.<br>• The organizer has a leader certification.<br>• Trail information from the NCC is available. |
+| **Steps:** | 1. The organizer chooses to create a new hike.<br>2. The organizer selects a trail.<br>3. The organizer enters the hike information.<br>4. The system verifies that the selected trail is an NCC trail where hiking is permitted.<br>5. The system verifies that the hike date falls within the trail's open season.<br>6. The system verifies that the registration deadline is no more than two weeks before the hike date.<br>7. The system verifies that the organizer's certification is valid on the hike date.<br>8. The system verifies that the organizer's level is equal to or higher than the difficulty of the trail.<br>9. The system verifies that the hike information is valid and complete.<br>10. The system assigns the hike a unique identifier.<br>11. The system records the hike with an open status. |
+| **Alternative:** | • If the selected trail does not permit hiking, the hike is not created.<br>• If the hike date is outside the trail's open season, the hike is not created.<br>• If the registration deadline is more than two weeks before the hike date, the hike is not created.<br>• If the organizer's certification expires before the hike date, the hike is not created.<br>• If the organizer's level is below the trail difficulty, the hike is not created. |
+| **Postcondition:** | • A new hike exists in the system.<br>• The hike has a unique identifier.<br>• The hike has an open status.<br>• Hikers can sign up for the hike. |
+                                                                                                                              
+## Use Case 11: Cancel Hike
 
-- If the selected trail does not permit hiking, the hike is not created.
-- If the hike date is outside the trail’s open season, the hike is not created.
-- If the registration deadline is more than two weeks before the hike date, the hike is not created.
-- If the organizer’s certification expires before the hike date, the hike is not created.
-- If the organizer’s level is below the trail difficulty, the hike is not created.
-  Postconditions
-- A new hike exists in the system.
-- The hike has a unique identifier.
-- The hike has an open status.
-- Hikers can sign up for the hike.
+| **Primary actor:** | Hiking Organizer, Administrator |
+|---|---|
+| **Precondition:** | • The hike exists in the system.<br>• The hike has not started.<br>• The signed-in user is either the organizer of the hike or an administrator. |
+| **Steps:** | 1. The user selects the hike to cancel.<br>2. The user chooses to cancel the hike.<br>3. The user provides a reason for the cancellation.<br>4. The system changes the hike status to cancelled.<br>5. The system changes all confirmed sign-ups to cancelled.<br>6. The system changes all waitlisted sign-ups to cancelled.<br>7. The system emails the affected hikers.<br>8. The cancellation email includes the reason for the cancellation. |
+| **Postcondition:** | • The hike has a cancelled status.<br>• All confirmed and waitlisted sign-ups for the hike have a cancelled status.<br>• The affected hikers have been notified by email. |
+                                                                                                  
 
-Use Case 11 — Cancel Hike
-Primary Actors: Hiking Organizer, Administrator
-Preconditions
+## Use Case 12: Generate Trail Usage Report
 
-- The hike exists in the system.
-- The hike has not started.
-- The signed-in user is either the organizer of the hike or an administrator.
-  Main Steps
+| **Primary actor:** | Administrator |
+|---|---|
+| **Precondition:** | • An administrator is signed in.<br>• Trail and hike information exists in the system. |
+| **Steps:** | 1. The administrator chooses to generate a trail usage report.<br>2. The administrator selects a trail.<br>3. The administrator enters a start date.<br>4. The administrator enters an end date.<br>5. The system identifies the hikes associated with the selected trail during the specified period.<br>6. The system calculates the number of hikes.<br>7. The system calculates the number of participants.<br>8. The system calculates the number of cancelled hikes.<br>9. The system displays the completed report to the administrator. |
+| **Postcondition:** | • A trail usage report is produced for the selected trail and time period.<br>• The report includes:<br>&nbsp;&nbsp;– The number of hikes.<br>&nbsp;&nbsp;– The number of participants.<br>&nbsp;&nbsp;– The number of cancelled hikes. |
 
-1. The user selects the hike to cancel.
-2. The user chooses to cancel the hike.
-3. The user provides a reason for the cancellation.
-4. The system changes the hike status to cancelled.
-5. The system changes all confirmed sign-ups to cancelled.
-6. The system changes all waitlisted sign-ups to cancelled.
-7. The system emails the affected hikers.
-8. The cancellation email includes the reason for the cancellation.
-   Postconditions
-
-- The hike has a cancelled status.
-- All confirmed and waitlisted sign-ups for the hike have a cancelled status.
-- The affected hikers have been notified by email.
-
-Use Case 12 — Generate Trail Usage Report
-Primary Actor: Administrator
-Preconditions
-
-- An administrator is signed in.
-- Trail and hike information exists in the system.
-  Main Steps
-
-1. The administrator chooses to generate a trail usage report.
-2. The administrator selects a trail.
-3. The administrator enters a start date.
-4. The administrator enters an end date.
-5. The system identifies the hikes associated with the selected trail during the specified period.
-6. The system calculates the number of hikes.
-7. The system calculates the number of participants.
-8. The system calculates the number of cancelled hikes.
-9. The system displays the completed report to the administrator.
-   Postconditions
-
-- A trail usage report is produced for the selected trail and time period.
-- The report includes:
-  - the number of hikes;
-  - the number of participants;
-  - the number of cancelled hikes.
 
 ## Requirements Analysis - Bonus
 
