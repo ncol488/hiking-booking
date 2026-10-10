@@ -115,14 +115,15 @@ Purpose of the document
 | **Steps:**         | 1. Hiker selects to update their information.<br>2. System presents a form with the current information.<br>3. Hiker modifies and submits the information.<br>4. System updates the hiker's information.                                                                                                                                                                                                                                             |
 | **Alternative:**   | 1. Administrator selects a hiker to update their information.<br>2. System presents a form with the hiker's current information.<br>3. Administrator changes the membership status and/or records the certification (number, issue date, expiry date) and/or the organizer level, and submits.<br>4. System validates and updates the hiker's information.<br>5. If the hiker's organizer level is updated, then the hiker becomes a hike organizer. |
 | **Postcondition:** | • The hiker's information was updated.<br>• If an organizer level was recorded, the hiker is now a hiking organizer.                                                                                                                                                                                                                                                                                                                                 |
+
 ## Use Case 8: Close Hike
 
-| **Primary actor:** |Time (deadline reached)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Precondition:**  | • The hike exists <br>• Hike status is open <br> •Hike’s registration deadline has passed
-                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Steps:**         | 1. System detects that the hike’s registration deadline has been reached.<br>2. The system sets the hike status to closed. |
-| **Postcondition:** | • The hike’s status is closed.                                                                                                                                                                                                                                                                                                                                                                            |
+| **Primary actor:** | Time (deadline reached) |
+|---|---|
+| **Precondition:** | • The hike exists.<br>• The hike's status is open.<br>• The hike's registration deadline has passed. |
+| **Steps:** | 1. The system detects that the hike's registration deadline has been reached.<br>2. The system sets the hike's status to closed. |
+| **Postcondition:** | • The hike's status is closed. |
+                                                                                                                                                                                                                                
 Use Case 9 — Send Hike Reminder
 Primary Actor: CAR-HMS
 Supporting Actor: Weather Service
