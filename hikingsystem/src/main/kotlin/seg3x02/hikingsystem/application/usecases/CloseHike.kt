@@ -1,8 +1,8 @@
 package seg3x02.hikingsystem.application.usecases
 
-import java.util.UUID
+import seg3x02.hikingsystem.application.dtos.queries.CloseHikeDto
 
 interface CloseHike {
-    fun closeHike(hikeId:UUID): String?
-    
+    fun closeHike(request: CloseHikeDto): String?
+
 }

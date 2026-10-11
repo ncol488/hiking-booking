@@ -1,8 +1,8 @@
 package seg3x02.hikingsystem.application.usecases
 
-import java.util.UUID
+import seg3x02.hikingsystem.application.dtos.queries.CancelHikeDto
 
 interface CancelHike {
-    fun cancelHike(hikeId: UUID)
-    
+    fun cancelHike(request: CancelHikeDto)
+
 }
