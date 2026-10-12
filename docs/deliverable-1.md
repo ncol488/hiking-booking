@@ -20,13 +20,13 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 
 ## Team and Roles
 
-| Member           | Task                                           | Percentage of Work |
-| ---------------- | ---------------------------------------------- | ------------------ |
-| Savini Welihinda | Subdomains, repository high-level structure    | 20%                |
-| Emily Jette      | System context diagrams, initial contracts     | 20%                |
-| Nicole Ao        | Use cases 1-4, query data                      | 20%                |
-| Keno Obuwoma     | Use cases 5-8, applications                    | 20%                |
-| Tristan Lauter   | Use cases 9-12, assumptions, initial contracts | 20%                |
+| Member             | Student ID   | Task                                        | Percentage of Work |
+| ------------------ | ------------ | ------------------------------------------- | ------------------ |
+| Savini Welihinda   | 300351565    | Subdomains, repository high-level structure | 20%                |
+| Emily Jette        | Not provided | System context diagrams, initial contracts  | 20%                |
+| Lining (nicole) ao | 300354172    | Use cases 1-4, query data                   | 20%                |
+| Keno Obuwoma       | 300345036    | Use cases 5-8, applications                 | 20%                |
+| Tristan Lauter     | 300428312    | Use cases 9-12, initial contracts           | 20%                |
 
 ## Assumptions
 
@@ -43,6 +43,18 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 - Generate Trail Usage Report: We assume that a hike is included in a report when its scheduled hike date falls between the selected start and end dates, inclusive.
 
 - Generate Trail Usage Report: We assume that “number of participants” refers to the total number of confirmed participants for the hikes included in the report, rather than the number of unique hikers.
+
+- Data Modeling: We assume that complex attributes such as residential addresses (`street`, `city`, `postalCode`, and optional `unitNumber`) and emergency contacts (`name`, `phone`) are modeled as structured value objects/DTOs.
+
+- Register Hiker: We assume that an invitation code is single-use and unique. It remains valid if a registration attempt fails validation and is deactivated only after successful registration.
+
+- Register Hiker: We assume that a registrant is a minor if their date of birth indicates they are under 18 on the registration date, requiring a legal guardian's name to validate the liability waiver.
+
+- Register Hiker: We assume that a newly registered hiker account is initialized with an `Active` membership status.
+
+- Identity: We assume that a user's email address is unique across the system and serves as the principal credential identifier across all roles (Visitor, Hiker, Organizer, and Administrator).
+
+- Browse Hikes: We assume that browsing hikes is a read-only query.
 
 ## System Context Diagram
 
@@ -164,6 +176,7 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 | **Steps:**         | 1. The administrator chooses to generate a trail usage report.<br>2. The administrator selects a trail.<br>3. The administrator enters a start date.<br>4. The administrator enters an end date.<br>5. The system identifies the hikes associated with the selected trail during the specified period.<br>6. The system calculates the number of hikes.<br>7. The system calculates the number of participants.<br>8. The system calculates the number of cancelled hikes.<br>9. The system displays the completed report to the administrator. |
 | **Postcondition:** | • A trail usage report is produced for the selected trail and time period.<br>• The report includes:<br>&nbsp;&nbsp;– The number of hikes.<br>&nbsp;&nbsp;– The number of participants.<br>&nbsp;&nbsp;– The number of cancelled hikes.                                                                                                                                                                                                                                                                                                         |
 
-## Requirements Analysis - Bonus
-
 ## References
+
+1. University of Ottawa. _The Cairn Hiking Event Management System (CAR-HMS): Initial requirements document_. Document id CAR-Req-01. SEG 3102, Fall 2026.
+2. University of Ottawa. _SEG 3102 Fall 2026 Project, Deliverable 1: initial domain_. SEG 3102, Fall 2026.

@@ -24,7 +24,3 @@ data class CancelHikeDto(
     val cancelledByEmail: String,
     val cancellationReason: String,
 )
-
-data class SendHikeReminderDto(
-    val hikeId: UUID,
-)
