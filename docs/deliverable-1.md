@@ -23,7 +23,7 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 | Member             | Student ID   | Task                                        | Percentage of Work |
 | ------------------ | ------------ | ------------------------------------------- | ------------------ |
 | Savini Welihinda   | 300351565    | Subdomains, repository high-level structure | 20%                |
-| Emily Jette        | Not provided | System context diagrams, initial contracts  | 20%                |
+| Emily Jette        | 300355657    | System context diagrams, initial contracts  | 20%                |
 | Lining (nicole) ao | 300354172    | Use cases 1-4, query data                   | 20%                |
 | Keno Obuwoma       | 300345036    | Use cases 5-8, applications                 | 20%                |
 | Tristan Lauter     | 300428312    | Use cases 9-12, initial contracts           | 20%                |
