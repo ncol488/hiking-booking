@@ -5,10 +5,10 @@ import java.time.LocalDateTime
 import java.util.UUID
 
 data class CreateHikeDto(
-    val organizerEmail: String,
+    val organizerId: UUID,
     val title: String,
     val description: String,
-    val trailName: String,
+    val trailId: UUID,
     val startDateTime: LocalDateTime,
     val duration: Duration,
     val registrationDeadline: LocalDateTime,
