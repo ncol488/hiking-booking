@@ -1,0 +1,2 @@
+package seg3x02.hikingsystem.domain.hikeManagement.common
+interface DomainEvent 
