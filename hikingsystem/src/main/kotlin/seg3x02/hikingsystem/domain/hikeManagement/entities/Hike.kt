@@ -1,5 +1,4 @@
 package seg3x02.hikingsystem.domain.hikeManagement.entities
-import seg3x02.hikingsystem.domain.hikeManagement.common.HikeStatus
 
 
 import java.math.BigDecimal
@@ -12,12 +11,12 @@ class Hike(
     val title: String,
     val description: String,
     val trail: UUID,
-    val organizer: UUID, // assume only one organizer
+    val organizer: UUID,
     private val startDateTime: LocalDateTime,
     val duration: Duration,
-    val capacity: HikeCapacity,
-    val deadline: RegistrationDeadline,
-    var status: HikeStatus = HikeStatus.OPEN
+    val capacity: Int,
+    val deadline: LocalDateTime,
+    var status: HikeStatus
 ) {
     val participants: MutableList<UUID> = ArrayList()
     val waitlisted: MutableList<UUID> = ArrayList()
