@@ -1,9 +1,8 @@
-package seg3x02.auctionsystem.domain.auction.events
+package seg3x02.hikingsystem.domain.hikeManagement.events
 import  seg3x02.hikingsystem.domain.hikeManagement.common.DomainEvent
 import java.util.*
 
 class HikeCreated (val id: UUID,
                     val occuredOn: Date,
-                    val hikeId: UUID): DomainEvent{
-                                        
-                    }
+                    val performedBy: UUID,
+                    val hikeId: UUID): DomainEvent

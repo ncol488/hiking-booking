@@ -1,4 +1,4 @@
-package seg3x02.auctionsystem.domain.auction.events
+package seg3x02.hikingsystem.domain.hikeManagement.events
 import  seg3x02.hikingsystem.domain.hikeManagement.common.DomainEvent
 import java.util.*
 

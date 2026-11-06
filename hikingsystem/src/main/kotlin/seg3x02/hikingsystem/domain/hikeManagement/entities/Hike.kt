@@ -21,13 +21,3 @@ class Hike(
     val participants: MutableList<UUID> = ArrayList()
     val waitlisted: MutableList<UUID> = ArrayList()
 }
-/*
-  fun close(): UUID? {
-        status = HikeStatus.CLOSED
-    }
-    
-     fun closeTime(): LocalDateTime {
-        return startDateTime.plus(duration)
-    }
-
- */
