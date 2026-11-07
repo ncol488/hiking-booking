@@ -10,5 +10,6 @@ interface HikerFacade {
     fun registerHiker(hikerInfo: RegisterHikerDto): UUID
     fun updateHiker(hikerId: UUID, hikerInfo: UpdateHikerDto): Boolean
     fun isOrganizerQualified(organizerId: UUID, startDateTime: LocalDateTime, difficulty: SkillLevel): Boolean
+    fun existsHiker(hikerId: UUID): Boolean
 }
 
