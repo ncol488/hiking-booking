@@ -9,7 +9,3 @@ interface HikerRepository {
     fun findById(id: UUID): Hiker?
     fun findByEmail(email: String): Hiker?
 }
-
-interface DomainEventEmitter {
-    fun emit(events: List<DomainEvent>)
-}
