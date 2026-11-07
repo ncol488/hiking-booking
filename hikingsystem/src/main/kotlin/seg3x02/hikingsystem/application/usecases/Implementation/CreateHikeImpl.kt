@@ -29,3 +29,4 @@ class CreateHikeImpl(
         throw IllegalArgumentException("Hike cannot be created: a precondition of createHike was not met")
     }
 }
+
