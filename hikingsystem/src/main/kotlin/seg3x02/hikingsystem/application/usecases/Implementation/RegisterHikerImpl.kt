@@ -1,4 +1,4 @@
-package seg3x02.hikingsystem.application.usecases.Implementation
+package seg3x02.hikingsystem.application.usecases.implementation
 
 import seg3x02.hikingsystem.application.dtos.queries.RegisterHikerDto
 import seg3x02.hikingsystem.application.usecases.RegisterHiker

@@ -13,7 +13,7 @@ Feature: Cancel Sign Up
 
   #cancels signup for a hike with no waitlist, that was full
     Scenario: Successful cancellation of sign up to hike that is full with no waitlist
-      Given a hiker selects an open hike that has 0 spots available and 0 hikers on the waitlist
+      Given a hiker selects an open hike, that has 0 spots available and 0 hikers on the waitlist
       When the system asks for confirmation of cancellation
       Then the hiker confirms cancellation
       And the system confirms the cancellation
@@ -21,7 +21,7 @@ Feature: Cancel Sign Up
 
   #cancels sign up for a hike with a waitlist
     Scenario: Successful cancellation of sign up to hike that is full with a waitlist
-      Given a hiker selects an open hike, that has 0 spots available and 2 hikers on the waitlist,
+      Given a hiker selects an open hike, that has 0 spots available and 2 hikers on the waitlist
       When the system asks for confirmation of cancellation
       Then the hiker confirms cancellation
       And the system confirms the cancellation
