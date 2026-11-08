@@ -1,7 +1,8 @@
 package seg3x02.hikingsystem.application.usecases
 
 import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
+import java.util.*
 
 interface UpdateHiker {
-    fun updateHiker(hikerInfo: UpdateHikerDto): Boolean
+    fun updateHiker(hikerId: UUID, hikerInfo: UpdateHikerDto): Boolean
 }
