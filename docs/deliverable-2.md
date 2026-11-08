@@ -191,6 +191,55 @@ sequenceDiagram
 
     UC-->>User: cancellation successful
 ```
+#### Level 2:
+```mermaid
+sequenceDiagram
+    actor User as Organizer / Administrator
+    participant UC as CancelHikeImpl
+    participant HF as HikeFacade
+    participant HR as HikeRepository
+    participant H as Hike
+    participant EE as DomainEventEmitter
+    participant SF as SignUpFacade
+    participant SR as SignUpRepository
+    participant S as SignUp
+    participant ES as EmailService
+
+    User->>UC: cancelHike(hikeId, userId, reason)
+
+    UC->>HF: cancelHike(hikeId, userId, reason)
+
+    HF->>HR: findById(hikeId)
+    HR-->>HF: hike
+
+    HF->>H: cancel(reason)
+    H-->>HF: HikeCancelled event
+
+    HF->>HR: save(hike)
+    HF->>EE: emit(HikeCancelled)
+
+    HF-->>UC: cancelled hike
+
+    UC->>SF: cancelSignUpsForHike(hikeId)
+
+    SF->>SR: findByHikeId(hikeId)
+    SR-->>SF: signUps
+
+    loop each confirmed or waitlisted sign-up
+        SF->>S: cancel()
+        S-->>SF: SignUpCancelled event
+        SF->>SR: save(signUp)
+        SF->>EE: emit(SignUpCancelled)
+    end
+
+    SF-->>UC: affected hikers
+
+    loop each affected hiker
+        UC->>ES: sendCancellationEmail(hiker, hike, reason)
+    end
+
+    UC-->>User: cancellation successful
+```
 
 ## Generative AI declaration:
 
