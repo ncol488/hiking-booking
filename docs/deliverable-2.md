@@ -266,6 +266,48 @@ sequenceDiagram
         UC->>ES: sendReminder(hiker, hike, forecast)
     end
 ```
+#### Level 2:
+```mermaid
+sequenceDiagram
+    actor Scheduler as System Scheduler
+    participant UC as SendHikeReminderImpl
+    participant HF as HikeFacade
+    participant HR as HikeRepository
+    participant SF as SignUpFacade
+    participant SR as SignUpRepository
+    participant HikerR as HikerRepository
+    participant WS as WeatherService
+    participant ES as EmailService
+
+    Scheduler->>UC: sendReminder(hikeId)
+
+    UC->>HF: findHike(hikeId)
+
+    HF->>HR: findById(hikeId)
+    HR-->>HF: hike
+    HF-->>UC: hike
+
+    UC->>SF: findConfirmedSignUps(hikeId)
+
+    SF->>SR: findByHikeId(hikeId)
+    SR-->>SF: signUps
+    SF-->>UC: confirmed signUps
+
+    UC->>WS: getForecast(hike.startingPoint, hike.date)
+
+    alt forecast available
+        WS-->>UC: forecast
+    else forecast unavailable
+        WS-->>UC: no forecast
+    end
+
+    loop each confirmed sign-up
+        UC->>HikerR: findById(signUp.hikerId)
+        HikerR-->>UC: hiker
+
+        UC->>ES: sendReminder(hiker.email, hike, forecast)
+    end
+```
 
 ## Generative AI declaration:
 
