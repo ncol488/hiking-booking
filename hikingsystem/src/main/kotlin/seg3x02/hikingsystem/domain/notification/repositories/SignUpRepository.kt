@@ -7,4 +7,5 @@ interface SignUpRepository{
      fun save(signUp: SignUp)
      fun find(signUpId: UUID): SignUp?
      fun findEarliestWaitlisted(hikeId: UUID): SignUp?
+     fun findActiveByHikerAndHike(hikerId: UUID, hikeId: UUID): SignUp?
 }

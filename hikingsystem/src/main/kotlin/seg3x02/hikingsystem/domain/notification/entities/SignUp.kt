@@ -6,7 +6,7 @@ import seg3x02.hikingsystem.domain.notification.entities.SignUpStatus
 
  class SignUp(
      val id: UUID,
-     val signUpTime: LocalDateTime,
+     var signUpTime: LocalDateTime,
      val hikerId: UUID,
      val hikeId: UUID,
      var status: SignUpStatus
