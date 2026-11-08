@@ -16,7 +16,7 @@ class CancelHikeImpl(
 
     override fun cancelHike(request: CancelHikeDto) {
 
-        if (request.reason.isBlank()) {
+        if (request.cancellationReason.isBlank()) {
             throw IllegalArgumentException("A cancellation reason is required")
         }
 
@@ -31,7 +31,7 @@ class CancelHikeImpl(
             emailService.sendEmail(
                 recipient = email,
                 subject = "Hike cancelled",
-                body = "The hike has been cancelled. Reason: ${request.reason}"
+                body = "The hike has been cancelled. Reason: ${request.cancellationReason}"
             )
         }
     }
