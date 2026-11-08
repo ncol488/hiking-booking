@@ -1,9 +1,8 @@
 package seg3x02.hikingsystem.domain.trailInformation.repositories
 
 import seg3x02.hikingsystem.domain.trailInformation.entities.Trail
-import seg3x02.hikingsystem.domain.trailInformation.entities.TrailId
+import java.util.UUID
 
 interface TrailRepository {
-    fun findById(trailId: TrailId): Trail?
-    fun findAll(): List<Trail>
+    fun find(id: UUID): Trail?
 }
