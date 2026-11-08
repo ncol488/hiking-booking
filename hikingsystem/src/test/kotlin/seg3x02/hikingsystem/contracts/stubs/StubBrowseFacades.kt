@@ -7,6 +7,7 @@ import seg3x02.hikingsystem.application.dtos.queries.CancelHikeDto
 import seg3x02.hikingsystem.application.dtos.queries.CreateHikeDto
 import seg3x02.hikingsystem.application.dtos.queries.RegisterHikerDto
 import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
+import seg3x02.hikingsystem.domain.hikeManagement.entities.HikeStatus
 import seg3x02.hikingsystem.domain.hikeManagement.facades.HikeFacade
 import seg3x02.hikingsystem.domain.hikerManagement.entities.HikerId
 import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
@@ -35,6 +36,26 @@ class StubHikeFacade : HikeFacade {
 
     override fun checkDeadline(deadline: LocalDateTime, startDateTime: LocalDateTime): Boolean =
         throw UnsupportedOperationException("Deadline checks are outside this contract")
+        
+    override fun getHikeStatus(hikeId: UUID): HikeStatus = 
+        throw UnsupportedOperationException("Hike status is outside this contract")
+        
+    override fun isHikeOpenOrFull(hikeId: UUID): Boolean =
+        throw UnsupportedOperationException("Hike status checks are outside this contract")
+             
+    override fun getHikeDifficulty(hikeId: UUID): SkillLevel =
+        throw UnsupportedOperationException("Hike difficulty is outside this contract")
+  
+    override fun isOneSpotLeft(hikeId: UUID): Boolean =
+        throw UnsupportedOperationException("Hike capacity checks are outside this contract")
+    
+    override fun markHikeAsFull(hikeId: UUID) {
+        throw UnsupportedOperationException("Changing hike status is outside this contract")
+    }
+    
+    override fun markHikeAsOpen(hikeId: UUID) {
+        throw UnsupportedOperationException("Changing hike status is outside this contract")
+    }   
 }
 
 class StubHikerFacade : HikerFacade {
@@ -70,4 +91,12 @@ class StubHikerFacade : HikerFacade {
 
     override fun existsHiker(hikerId: UUID): Boolean =
         throw UnsupportedOperationException("Hiker existence checks are outside this contract")
+
+    override fun isMembershipActive(hikerId: UUID): Boolean =
+        throw UnsupportedOperationException("Membership checks are outside this contract")
+    
+    override fun getHikerSkill(hikerId: UUID): SkillLevel =
+        throw UnsupportedOperationException("Hiker skill lookup is outside this contract")
+ 
+        
 }
