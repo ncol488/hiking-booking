@@ -166,6 +166,32 @@ WeatherService --> WeatherForecast
 
 #### Level 2: 
 [![](https://mermaid.ink/img/pako:eNp1lGuL4jAUhv9KCAxUqK5WW7UfBgZlWWEGlhX3w-KX2Bxr2Dbp5rJzkfnvk0u9jY6gaXqec943p6fucSEo4Bwr-GeAFzBnpJSkXnNkP8RowU29AdnuCy0kWimQiKiwRj_YX7t8Qw-0ZrwTuIZIzQrWEK7RauHYfNVQosHDvxk8X3MzLavP5ExwLUVVHfTP-aDrEvzVmgfk7g79Ai0Z_AfE-FaEu95q9_7eusmRggoK7bOinftd0Na39eogZyVHJdxkvE9H-aDH5kSTqA0HW91TGZ_tiPP0g5VPQafvQ8pVpkw1FXn9LmQdHcHO2UGXZlMzjYxv2K2D-njoZxSotsTVYc2p6Zdk--ArjZaacEokRT-l2LIK0OpM91ZnQp2WjhqQSnBSLexDaR1ApQAlpBdmJ28LoidwE6d2rHGa2qivJRToEx3gSPnlQmJzlHigFD0CobZLM7DDtGUF0UzwryUIpRdkVNjdHDRhlYqRkCXh7A3kox246iDK6aFxV-OgTFGAUreGoRB8y2R93tbLgVA78bwM-U_2S0qIOjjGpWQU51oaiHENsiZui_euwhrrHdSwxrm9lEDNS7cQlZBrvObvNtW-SX-EqA_ZUphyh_MtsV2LcTsH4Q_heFfa07k303CN88HI18D5Hr_gPEt702w4yaZpOh0Oxtkwxq-WmfR7g8E0G_fTNEmSbDR6j_GbV-330v5gPE4mSX86slk29AEZCna8?type=png)](https://mermaid.live/edit#pako:eNp1VNGOojAU_RXSZzWggto3dCa7JK4ax8wmE1665QrNQEtKcXXM_Pu2sKIDDA-k95x7T2_PpVwRFREgjEJOU1IUT4zEkmQhj5gEqpjg1mEZcks_FW_9ZO8grWvIQ2VAFlnYSgwWRA3GT0wRU7vS2pp_UZLxuFb51FkPcjspjiyFuyAn2WNJDeaJ4LApsz966zaXiAz8KJKg1dpcRBRsj0smVaK5taAkfdLQjYYMZAycXlaCK0LVpm_vdtLO9NLJKt5Zmq7hBKmhmuB22Napf4E5SpGw_EUbVRb34_urQ_D6fIuCzS3uEflN2AmkTynkinD64CGpMDCjWQqRAuFtxrjw6MiBZY0rcUlkxAhvudHTwRpIBHIFUrEjo9XE703QBv5ucqwoSmh30th-zpm8dNmeNrYyJpx9gKwsv9aUeXb-_hCsgp2_OdzB7f6HvwnenveNln7X6_rbFsOhFSInRM3Hia28XvWndaaJrawF9Rd2Joitvy2oW2iPRqa2z3tspV30W4Wvtuli8QVAAxRLFiGsZAkDpG9BRkyIKoNDpBJ9M0KE9VJCVJ6HVKRChvpH8qlLc8LfhMhu1VKUcYLwkaSFjsrcXMz_v5omBbhpXZRcIezYlQTCV3RG2HNHC28y9xauu5g4M28yQBedM7dHjrPwZrbrjsdjbzr9HKCPalN75NrObDaej-3FVFdp6h8PBJd1)
+
+## Cancel Hike
+#### Level 1:
+```mermaid
+sequenceDiagram
+    actor User as Organizer / Administrator
+    participant UC as CancelHikeImpl
+    participant HF as HikeFacade
+    participant SF as SignUpFacade
+    participant ES as EmailService
+
+    User->>UC: cancelHike(hikeId, userId, reason)
+
+    UC->>HF: cancelHike(hikeId, userId, reason)
+    HF-->>UC: cancelled hike
+
+    UC->>SF: cancelSignUpsForHike(hikeId)
+    SF-->>UC: affected hikers
+
+    loop each affected hiker
+        UC->>ES: sendCancellationEmail(hiker, hike, reason)
+    end
+
+    UC-->>User: cancellation successful
+```
+
 ## Generative AI declaration:
 
 ## References
