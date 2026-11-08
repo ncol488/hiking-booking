@@ -1,4 +1,4 @@
-package seg3x02.hikingsystem.contracts.testStubs.factories
+package seg3x02.hikingsystem.contracts.stubs
 import seg3x02.hikingsystem.domain.hikeManagement.factories.HikeFactory
 import seg3x02.hikingsystem.domain.hikeManagement.entities.Hike
 import seg3x02.hikingsystem.domain.hikeManagement.entities.HikeStatus

@@ -1,5 +1,7 @@
 package seg3x02.hikingsystem.application.dtos.queries
 
+import seg3x02.hikingsystem.domain.hikerManagement.entities.HikerId
+import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -10,6 +12,7 @@ data class BrowseHikesDto(
     val hikeDate: LocalDate? = null,
     val difficulty: String? = null,
     val userEmail: String? = null,
+    val hikerId: HikerId? = null,
 )
 
 data class BrowseHikeResultDto(
@@ -20,7 +23,7 @@ data class BrowseHikeResultDto(
     val startDateTime: LocalDateTime,
     val duration: Duration,
     val registrationDeadline: LocalDateTime,
-    val difficulty: String,
+    val difficulty: SkillLevel,
     val organizerName: String,
     val remainingSpots: Int,
     val matchesSkillLevel: Boolean? = null,
