@@ -240,6 +240,32 @@ sequenceDiagram
 
     UC-->>User: cancellation successful
 ```
+## Send Hike Reminder
+#### Level 1:
+```mermaid
+sequenceDiagram
+    actor Scheduler as System Scheduler
+    participant UC as SendHikeReminderImpl
+    participant HF as HikeFacade
+    participant SF as SignUpFacade
+    participant WS as WeatherService
+    participant ES as EmailService
+
+    Scheduler->>UC: sendReminder(hikeId)
+
+    UC->>HF: getHike(hikeId)
+    HF-->>UC: hike
+
+    UC->>SF: getConfirmedHikers(hikeId)
+    SF-->>UC: confirmed hikers
+
+    UC->>WS: getForecast(startingPoint, hikeDate)
+    WS-->>UC: forecast or unavailable
+
+    loop each confirmed hiker
+        UC->>ES: sendReminder(hiker, hike, forecast)
+    end
+```
 
 ## Generative AI declaration:
 
