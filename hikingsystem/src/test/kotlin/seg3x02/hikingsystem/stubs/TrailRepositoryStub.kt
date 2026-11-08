@@ -1,4 +1,4 @@
-package seg3x02.hikingsystem.stubs
+package seg3x02.hikingsystem.contracts.stubs
 
 import seg3x02.hikingsystem.domain.trailInformation.entities.Trail
 import seg3x02.hikingsystem.domain.trailInformation.repositories.TrailRepository
