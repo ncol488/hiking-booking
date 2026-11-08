@@ -1,6 +1,13 @@
 package seg3x02.hikingsystem.application.dtos.queries
 
+import seg3x02.hikingsystem.domain.hikerManagement.entities.MembershipStatus
+import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import java.time.LocalDate
+
+data class HikerSkillProfileDto(
+    val skillLevel: SkillLevel,
+    val membershipStatus: MembershipStatus,
+)
 
 data class RegisterHikerDto(
     val invitationCode: String,

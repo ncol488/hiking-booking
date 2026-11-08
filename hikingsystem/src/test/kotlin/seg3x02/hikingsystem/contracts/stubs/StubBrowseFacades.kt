@@ -1,0 +1,73 @@
+package seg3x02.hikingsystem.contracts.stubs
+
+import seg3x02.hikingsystem.application.dtos.queries.BrowseHikeResultDto
+import seg3x02.hikingsystem.application.dtos.queries.BrowseHikesDto
+import seg3x02.hikingsystem.application.dtos.queries.HikerSkillProfileDto
+import seg3x02.hikingsystem.application.dtos.queries.CancelHikeDto
+import seg3x02.hikingsystem.application.dtos.queries.CreateHikeDto
+import seg3x02.hikingsystem.application.dtos.queries.RegisterHikerDto
+import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
+import seg3x02.hikingsystem.domain.hikeManagement.facades.HikeFacade
+import seg3x02.hikingsystem.domain.hikerManagement.entities.HikerId
+import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
+import seg3x02.hikingsystem.domain.hikerManagement.facades.HikerFacade
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.UUID
+
+class StubHikeFacade : HikeFacade {
+    var hikes: List<BrowseHikeResultDto> = emptyList()
+    var searchDate: LocalDate? = null
+
+    override fun searchOpenHikes(criteria: BrowseHikesDto, today: LocalDate): List<BrowseHikeResultDto> {
+        searchDate = today
+        return hikes
+    }
+
+    override fun createHike(hikeInfo: CreateHikeDto): UUID =
+        throw UnsupportedOperationException("Create Hike is outside this contract")
+
+    override fun closeHike(hikeId: UUID): String? =
+        throw UnsupportedOperationException("Close Hike is outside this contract")
+
+    override fun cancelHike(cancelInfo: CancelHikeDto) =
+        throw UnsupportedOperationException("Cancel Hike is outside this contract")
+
+    override fun checkDeadline(deadline: LocalDateTime, startDateTime: LocalDateTime): Boolean =
+        throw UnsupportedOperationException("Deadline checks are outside this contract")
+}
+
+class StubHikerFacade : HikerFacade {
+    var profile = HikerSkillProfileDto(
+        skillLevel = SkillLevel.BEGINNER,
+        membershipStatus = seg3x02.hikingsystem.domain.hikerManagement.entities.MembershipStatus.ACTIVE,
+    )
+    var skillProfileRequests = 0
+        private set
+    var requestedHikerId: HikerId? = null
+        private set
+
+    override fun getSkillProfile(hikerId: HikerId): HikerSkillProfileDto {
+        skillProfileRequests++
+        requestedHikerId = hikerId
+        return profile
+    }
+
+    override fun getDisplayName(hikerId: HikerId): String =
+        throw UnsupportedOperationException("Organizer lookup is outside this application contract")
+
+    override fun registerHiker(hikerInfo: RegisterHikerDto): UUID =
+        throw UnsupportedOperationException("Register Hiker is outside this contract")
+
+    override fun updateHiker(hikerId: UUID, hikerInfo: UpdateHikerDto): Boolean =
+        throw UnsupportedOperationException("Update Hiker is outside this contract")
+
+    override fun isOrganizerQualified(
+        organizerId: UUID,
+        startDateTime: LocalDateTime,
+        difficulty: SkillLevel,
+    ): Boolean = throw UnsupportedOperationException("Organizer qualification is outside this contract")
+
+    override fun existsHiker(hikerId: UUID): Boolean =
+        throw UnsupportedOperationException("Hiker existence checks are outside this contract")
+}
