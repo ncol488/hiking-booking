@@ -13,7 +13,7 @@ import java.util.UUID
 class StubCreateHikeTrailFacade : TrailFacade {
     var hikingPermitted = true
     var inOpenSeason = true
-    var difficulty: SkillLevel? = SkillLevel.INTERMEDIATE   // use a value your enum has
+    var difficulty: SkillLevel? = SkillLevel.INTERMEDIATE   
 
     override fun isTrailEligible(trailId: UUID, startDateTime: LocalDateTime): Boolean =
         hikingPermitted && inOpenSeason
@@ -23,7 +23,7 @@ class StubCreateHikeTrailFacade : TrailFacade {
 
 class StubCreateHikeHikerFacade : HikerFacade {
     var certificationValid = true
-    
+    var isOrganizer = true
     var organizerLevel: SkillLevel = SkillLevel.EXPERT
 
     override fun isOrganizerQualified(
