@@ -17,8 +17,28 @@ class BrowseHikesImpl(
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : BrowseHikes {
 
-    override fun browseHikes(request: BrowseHikesDto): List<BrowseHikeResultDto> =
-        TODO("Browse Hikes is not implemented yet")
+    override fun browseHikes(request: BrowseHikesDto): List<BrowseHikeResultDto> {
+        val hikes = hikeFacade.searchOpenHikes(request, LocalDate.now(clock))
+            .sortedBy { it.startDateTime }
 
+        val hikerId = request.hikerId ?: return hikes.map { it.copy(matchesSkillLevel = null) }
+        val skillProfile = hikerFacade.getSkillProfile(hikerId)
+        return hikes.map { hike ->
+            hike.copy(matchesSkillLevel = skillProfile.matches(hike))
+        }
+    }
 
+    private fun HikerSkillProfileDto.matches(hike: BrowseHikeResultDto): Boolean {
+        if (membershipStatus != MembershipStatus.ACTIVE) return false
+
+        return when (skillLevel) {
+            SkillLevel.BEGINNER ->
+                hike.difficulty == SkillLevel.BEGINNER || hike.difficulty == SkillLevel.INTERMEDIATE
+
+            SkillLevel.INTERMEDIATE ->
+                hike.difficulty == SkillLevel.INTERMEDIATE || hike.difficulty == SkillLevel.EXPERT
+
+            SkillLevel.EXPERT -> hike.difficulty == SkillLevel.EXPERT
+        }
+    }
 }
