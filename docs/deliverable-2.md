@@ -11,7 +11,14 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 - The only membership statuses are Active and Inactive 
 - Skill level can be a beginner, an intermediate, or an expert. 
 - Organizer levels are participant (every hiker by default) and organizer 
-
+- Trail information is treated as externally sourced reference data from the NCC. CAR-HMS does not create or modify NCC trails.
+- Each trail is identified by a TrailId, and trail properties such as difficulty and open season are modeled as value objects.
+- The Trail subdomain exposes trail information through a TrailFacade, while trail data is accessed through a TrailRepository interface.
+- Notifications are treated as a generic capability, and email delivery is abstracted behind an EmailService interface.
+- Notification messages are created and sent when required and are not stored permanently for Deliverable 2.
+- Cancelling a hike also cancels all confirmed and waitlisted sign-ups associated with that hike before cancellation emails are sent.
+- Hike reminders are sent only to hikers with confirmed sign-ups.
+- If the weather forecast cannot be obtained, the reminder is still sent without a weather warning; if rain or snow is forecast, the reminder includes a weather warning.
 
 ## Domain model:
 #### Hike:
