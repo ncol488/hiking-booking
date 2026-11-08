@@ -102,6 +102,41 @@ TrailFacade --> TrailRepository
 TrailRepository --> Trail
 ```
 
+#### Notification
+
+```mermaid
+classDiagram
+
+class Notification {
+    +String recipient
+    +String subject
+    +String body
+    +NotificationType type
+}
+
+class NotificationType {
+    HIKE_CANCELLED
+    HIKE_REMINDER
+}
+
+class EmailService {
+    +send(notification)
+}
+
+class WeatherForecast {
+    +Boolean rainExpected
+    +Boolean snowExpected
+}
+
+class WeatherService {
+    +getForecast(location, date) WeatherForecast
+}
+
+EmailService --> Notification
+Notification --> NotificationType
+WeatherService --> WeatherForecast
+```
+
 ## Use case realizations:
 
 ## Create hike:
