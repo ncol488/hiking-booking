@@ -13,4 +13,12 @@ interface TrailFacade {
     fun getTrailDifficulty(
         trailId: TrailId
     ): SkillLevel?
+
+    fun getTrailName(
+        trailId: TrailId
+    ): String
+
+    fun getStartingPoint(
+        trailId: TrailId
+    ): String
 }
