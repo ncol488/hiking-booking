@@ -11,6 +11,30 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 - The only membership statuses are Active and Inactive 
 - Skill level can be a beginner, an intermediate, or an expert. 
 - Organizer levels are participant (every hiker by default) and organizer 
+- A `UserAccount` may exist without a hiker profile. Its `hikerId` is optional, and cross-subdomain references contain IDs rather than aggregate objects.
+- A trail usage report is computed when requested and is not stored. `TrailUsageQuery` and `TrailUsageReport` therefore have value semantics and no identity.
+- A report includes hikes scheduled from the query start date through end date, inclusive; participant totals count confirmed sign-ups, not unique hikers.
+- A user account can have one or more roles. `UserRole` is authoritative for account authorization; the hiker-domain `OrganizerLevel` is descriptive profile information and does not independently grant permissions.
+- Browse Hikes only highlights hikes for a registered hiker whose membership is Active. A hike matches when its difficulty is at the hiker's skill level or one level above.
+- Domain-specific `UserId`, `HikerId`, and `TrailId` names currently alias `UUID`; this improves readability but is not compile-time protection against mixing identifiers.
+
+## Authentication and Reporting design decisions:
+- `UserAccount` is the Authentication aggregate root. `AccountStatus` and the non-empty set of `UserRole` values are part of the account; its optional `hikerId` is an ID-only reference to the Hiker aggregate.
+- Hiker, Trail, and User IDs are represented with domain-specific ID type names while retaining UUID representation. No aggregate is referenced through an object link.
+- `TrailUsageQuery` and `TrailUsageReport` are immutable value objects. A query returns exactly one report through the reporting facade; there is no report repository or query/report aggregation because reports are not persisted.
+- Deliverable 2 defines the reporting model and facade contract, not the Generate Trail Usage Report use-case realization or its statistics aggregation. The concrete computation requires reading Hike and confirmed sign-up data through their repositories, which are outside this subdomain's ownership. Reporting tests therefore verify value-object constraints and query/report consistency, not report totals.
+- Query and report date ranges must be ordered; a report must use the queried trail and period, and `cancelledHikesCount` cannot exceed `totalHikes`.
+- No domain events are defined for these concepts: account lifecycle behavior is outside this scope, while report generation is read-only. Their modeled behavior is represented by domain services and facades rather than persistence-backed aggregates.
+
+## Browse Hikes realization:
+- The query always calls `HikeFacade.searchOpenHikes(criteria, today)`. `BrowseHikesImpl` sorts the returned summaries by `startDateTime` before returning them.
+- When `hikerId` is present, the use case requests a skill profile. Only an Active member's hikes at their skill level or one level above have `matchesSkillLevel` set to true. Visitors do not trigger a profile lookup.
+- Hike summaries include organizer names and remaining spots; remaining spots are capacity minus confirmed sign-ups in the Hike management facade.
+- The Browse Hikes Cucumber suite currently selects only `Browse_hikes.feature`; expand it to the whole contracts directory after the other feature step definitions are integrated, avoiding duplicate step expressions in shared glue.
+
+## Continuous integration:
+- [GitHub Actions test workflow](../.github/workflows/test.yml) runs `./gradlew test` on Java 25.
+- Failing and passing run links are pending the first workflow execution on GitHub. No workflow runs were available when this document was updated.
 
 
 ## Domain model:
