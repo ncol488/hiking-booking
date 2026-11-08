@@ -1,4 +1,4 @@
-package seg3x02.hikingsystem.stubs
+package seg3x02.hikingsystem.contracts.stubs
 
 import seg3x02.hikingsystem.application.services.WeatherForecast
 import seg3x02.hikingsystem.application.services.WeatherService
