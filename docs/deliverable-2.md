@@ -27,6 +27,100 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 #### Hiker: 
 [![](https://mermaid.ink/img/pako:eNp1VNGOojAU_RXSZzWggto3dCa7JK4ax8wmE1665QrNQEtKcXXM_Pu2sKIDDA-k95x7T2_PpVwRFREgjEJOU1IUT4zEkmQhj5gEqpjg1mEZcks_FW_9ZO8grWvIQ2VAFlnYSgwWRA3GT0wRU7vS2pp_UZLxuFb51FkPcjspjiyFuyAn2WNJDeaJ4LApsz966zaXiAz8KJKg1dpcRBRsj0smVaK5taAkfdLQjYYMZAycXlaCK0LVpm_vdtLO9NLJKt5Zmq7hBKmhmuB22Napf4E5SpGw_EUbVRb34_urQ_D6fIuCzS3uEflN2AmkTynkinD64CGpMDCjWQqRAuFtxrjw6MiBZY0rcUlkxAhvudHTwRpIBHIFUrEjo9XE703QBv5ucqwoSmh30th-zpm8dNmeNrYyJpx9gKwsv9aUeXb-_hCsgp2_OdzB7f6HvwnenveNln7X6_rbFsOhFSInRM3Hia28XvWndaaJrawF9Rd2Joitvy2oW2iPRqa2z3tspV30W4Wvtuli8QVAAxRLFiGsZAkDpG9BRkyIKoNDpBJ9M0KE9VJCVJ6HVKRChvpH8qlLc8LfhMhu1VKUcYLwkaSFjsrcXMz_v5omBbhpXZRcIezYlQTCV3RG2HNHC28y9xauu5g4M28yQBedM7dHjrPwZrbrjsdjbzr9HKCPalN75NrObDaej-3FVFdp6h8PBJd1?type=png)
 
+#### Trail:
+classDiagram
+
+class Trail {
+    <<Entity>>
+    +TrailId id
+    +String name
+    +TrailType type
+    +TrailSurface surface
+    +TrailDifficulty difficulty
+    +OpenSeason openSeason
+    +String sector
+    +String area
+    +Boolean parkingAvailable
+    +StartingPoint startingPoint
+    +Boolean hikingPermitted
+    +isOpenOn(date) Boolean
+    +permitsHiking() Boolean
+}
+
+class TrailId {
+    <<Value Object>>
+    +String value
+}
+
+class TrailDifficulty {
+    <<Value Object>>
+    +DifficultyLevel level
+}
+
+class DifficultyLevel {
+    <<Enumeration>>
+    EASY
+    MODERATE
+    DIFFICULT
+    MOST_DIFFICULT
+}
+
+class OpenSeason {
+    <<Value Object>>
+    +Season season
+    +includes(date) Boolean
+}
+
+class Season {
+    <<Enumeration>>
+    YEAR_ROUND
+    SUMMER
+    WINTER
+}
+
+class TrailType {
+    <<Value Object>>
+    +String value
+}
+
+class TrailSurface {
+    <<Value Object>>
+    +String value
+}
+
+class StartingPoint {
+    <<Value Object>>
+    +String description
+    +Double latitude
+    +Double longitude
+}
+
+class TrailRepository {
+    <<Repository>>
+    +findById(id) Trail
+    +findAll() List~Trail~
+}
+
+class TrailFacade {
+    <<Facade>>
+    +findTrail(id) Trail
+    +isHikingPermitted(id) Boolean
+    +isOpenOn(id, date) Boolean
+}
+
+Trail *-- TrailId
+Trail *-- TrailDifficulty
+Trail *-- OpenSeason
+Trail *-- TrailType
+Trail *-- TrailSurface
+Trail *-- StartingPoint
+
+TrailDifficulty --> DifficultyLevel
+OpenSeason --> Season
+
+TrailFacade --> TrailRepository
+TrailRepository --> Trail
+
 ## Use case realizations:
 
 ## Create hike:
