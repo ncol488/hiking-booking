@@ -102,7 +102,7 @@ TrailFacade --> TrailRepository
 TrailRepository --> Trail
 ```
 
-#### Notification
+#### Notification:
 
 ```mermaid
 classDiagram
