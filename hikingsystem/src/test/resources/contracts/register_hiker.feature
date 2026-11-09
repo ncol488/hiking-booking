@@ -17,7 +17,7 @@ Feature: Register Hiker
     And the member accepts the liability waiver
     Then a hiker profile for "email@example.com" should be created with status 'Active'
     And the invitation code should be deactivated
-    And a liabilityWaiver instance should created and associated to the profile of "email@example.com"
+    And a liabilityWaiver instance should be created and associated to the profile of "email@example.com"
 
   Scenario : Successful registration for a minor hiker
     Given the member accesses the registration page with a valid invitation code
@@ -45,7 +45,7 @@ Feature: Register Hiker
       |name|John doe |
       |phone number|1234567890|
       |home address|124 Name Street|
-      |date of birth|20-1-1990|
+      |date of birth|20-1-2010|
       |emergency contact name|Joe Dirt|
       |emergency contact phone| 9999999999|
       |skill level|beginner|
