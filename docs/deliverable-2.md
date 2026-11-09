@@ -35,6 +35,17 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 | 5      | Nicole      | Authentication (Generic): user account and authentication roles. Reporting (Supporting): trail-usage query criteria and statistical metric models. | Browse Hikes.                     | `BrowseHikesImpl`, Cucumber step definitions for `Browse_hikes.feature`, shared test-suite coordination and CI workflow.                                                                                                       | Account/report assumptions and design decisions; CI bonus setup and run evidence.               |
 
 ## Assumptions:
+- The only membership statuses are Active and Inactive 
+- Skill level can be a beginner, an intermediate, or an expert. 
+- Organizer levels are participant (every hiker by default) and organizer 
+- Trail information is treated as externally sourced reference data from the NCC. CAR-HMS does not create or modify NCC trails.
+- Each trail is identified by a TrailId, and trail properties such as difficulty and open season are modeled as value objects.
+- The Trail subdomain exposes trail information through a TrailFacade, while trail data is accessed through a TrailRepository interface.
+- Notifications are treated as a generic capability, and email delivery is abstracted behind an EmailService interface.
+- Notification messages are created and sent when required and are not stored permanently for Deliverable 2.
+- Cancelling a hike also cancels all confirmed and waitlisted sign-ups associated with that hike before cancellation emails are sent.
+- Hike reminders are sent only to hikers with confirmed sign-ups.
+- If the weather forecast cannot be obtained, the reminder is still sent without a weather warning; if rain or snow is forecast, the reminder includes a weather warning.
 
 - The only membership statuses are Active and Inactive
 - Skill level can be a beginner, an intermediate, or an expert.
@@ -77,6 +88,115 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 
 [![](https://mermaid.ink/img/pako:eNp1VNGOojAU_RXSZzWggto3dCa7JK4ax8wmE1665QrNQEtKcXXM_Pu2sKIDDA-k95x7T2_PpVwRFREgjEJOU1IUT4zEkmQhj5gEqpjg1mEZcks_FW_9ZO8grWvIQ2VAFlnYSgwWRA3GT0wRU7vS2pp_UZLxuFb51FkPcjspjiyFuyAn2WNJDeaJ4LApsz966zaXiAz8KJKg1dpcRBRsj0smVaK5taAkfdLQjYYMZAycXlaCK0LVpm_vdtLO9NLJKt5Zmq7hBKmhmuB22Napf4E5SpGw_EUbVRb34_urQ_D6fIuCzS3uEflN2AmkTynkinD64CGpMDCjWQqRAuFtxrjw6MiBZY0rcUlkxAhvudHTwRpIBHIFUrEjo9XE703QBv5ucqwoSmh30th-zpm8dNmeNrYyJpx9gKwsv9aUeXb-_hCsgp2_OdzB7f6HvwnenveNln7X6_rbFsOhFSInRM3Hia28XvWndaaJrawF9Rd2Joitvy2oW2iPRqa2z3tspV30W4Wvtuli8QVAAxRLFiGsZAkDpG9BRkyIKoNDpBJ9M0KE9VJCVJ6HVKRChvpH8qlLc8LfhMhu1VKUcYLwkaSFjsrcXMz_v5omBbhpXZRcIezYlQTCV3RG2HNHC28y9xauu5g4M28yQBedM7dHjrPwZrbrjsdjbzr9HKCPalN75NrObDaej-3FVFdp6h8PBJd1?type=png)
 
+#### Trail:
+```mermaid
+classDiagram
+
+class Trail {
+    +TrailId id
+    +String name
+    +String type
+    +String surface
+    +TrailDifficulty difficulty
+    +OpenSeason openSeason
+    +String sector
+    +String area
+    +Boolean parkingAvailable
+    +StartingPoint startingPoint
+    +Boolean hikingPermitted
+    +isOpenOn(date) Boolean
+    +permitsHiking() Boolean
+}
+
+class TrailId {
+    +String value
+}
+
+class TrailDifficulty {
+    +DifficultyLevel level
+}
+
+class DifficultyLevel {
+    EASY
+    MODERATE
+    DIFFICULT
+    MOST_DIFFICULT
+}
+
+class OpenSeason {
+    +Season season
+    +includes(date) Boolean
+}
+
+class Season {
+    YEAR_ROUND
+    SUMMER
+    WINTER
+}
+
+class StartingPoint {
+    +String description
+    +Double latitude
+    +Double longitude
+}
+
+class TrailRepository {
+    +findById(id) Trail
+    +findAll() List
+}
+
+class TrailFacade {
+    +findTrail(id) Trail
+    +isHikingPermitted(id) Boolean
+    +isOpenOn(id, date) Boolean
+}
+
+Trail *-- TrailId
+Trail *-- TrailDifficulty
+Trail *-- OpenSeason
+Trail *-- StartingPoint
+
+TrailDifficulty --> DifficultyLevel
+OpenSeason --> Season
+
+TrailFacade --> TrailRepository
+TrailRepository --> Trail
+```
+
+#### Notification:
+
+```mermaid
+classDiagram
+
+class Notification {
+    +String recipient
+    +String subject
+    +String body
+    +NotificationType type
+}
+
+class NotificationType {
+    HIKE_CANCELLED
+    HIKE_REMINDER
+}
+
+class EmailService {
+    +send(notification)
+}
+
+class WeatherForecast {
+    +Boolean rainExpected
+    +Boolean snowExpected
+}
+
+class WeatherService {
+    +getForecast(location, date) WeatherForecast
+}
+
+EmailService --> Notification
+Notification --> NotificationType
+WeatherService --> WeatherForecast
+```
 #### Authentication:
 
 ![](https://mermaid.ink/svg/pako:eNqNU21vmzAQ_ivWfdpLggIJpLGqSKhBDZpKJ0j3ofO0eNgl3gBHxnTtovz3GUgXskXb_MV3z91zz-nO3kEqGQcMaU6raiFopmhBSmROi6Cl-MYV2nVQcy4vg1IL_YyGQ-RnmeIZ1RzFUur5_Jj1tuWFDAnWgXtS9sveVVz5aSrrUp8v_rfaDblXusUSrUSZIV5Qkf8Jb43md6nYklabM01uuvtsp4cuE011XZ32-kjzmiP55StPTxr0r1bhh-DoJ3fJ-yBaBIsjFEb9pDPDiWXO_09tGb4L4hM3jK4_38bXfhTe9yP-4iaMwmQV-6vb-Dfhbs0ERpZlE0CWNT86_V3hl1mhV4IhxR9ed_x-DoGGJc376KzTCWJUtcY_eJb15iDdTsLoUkNZr9cfU6E5Rs4nGECmBAOsVc0HUHBldm9caKdGQG94wQlgYyrO6qdhKnOpCJByb6hbWt5LWbywlayzDeAHmlfGq7fMPLzDb_iFKl4yrq6aXgGPZ20NwDt4AjydWmPb9S7siTt17Zk7HsAzYMf1rNHEsyeOO72wHXc_gB-t5shynbEzMyFvYpuQZ_I5E1qqm8NvbK79Tx3-D3w?bgColor=white)
@@ -136,6 +256,148 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 #### Level 2:
 
 [![](https://mermaid.ink/img/pako:eNp1lGuL4jAUhv9KCAxUqK5WW7UfBgZlWWEGlhX3w-KX2Bxr2Dbp5rJzkfnvk0u9jY6gaXqec943p6fucSEo4Bwr-GeAFzBnpJSkXnNkP8RowU29AdnuCy0kWimQiKiwRj_YX7t8Qw-0ZrwTuIZIzQrWEK7RauHYfNVQosHDvxk8X3MzLavP5ExwLUVVHfTP-aDrEvzVmgfk7g79Ai0Z_AfE-FaEu95q9_7eusmRggoK7bOinftd0Na39eogZyVHJdxkvE9H-aDH5kSTqA0HW91TGZ_tiPP0g5VPQafvQ8pVpkw1FXn9LmQdHcHO2UGXZlMzjYxv2K2D-njoZxSotsTVYc2p6Zdk--ArjZaacEokRT-l2LIK0OpM91ZnQp2WjhqQSnBSLexDaR1ApQAlpBdmJ28LoidwE6d2rHGa2qivJRToEx3gSPnlQmJzlHigFD0CobZLM7DDtGUF0UzwryUIpRdkVNjdHDRhlYqRkCXh7A3kox246iDK6aFxV-OgTFGAUreGoRB8y2R93tbLgVA78bwM-U_2S0qIOjjGpWQU51oaiHENsiZui_euwhrrHdSwxrm9lEDNS7cQlZBrvObvNtW-SX-EqA_ZUphyh_MtsV2LcTsH4Q_heFfa07k303CN88HI18D5Hr_gPEt702w4yaZpOh0Oxtkwxq-WmfR7g8E0G_fTNEmSbDR6j_GbV-330v5gPE4mSX86slk29AEZCna8?type=png)](https://mermaid.live/edit#pako:eNp1VNGOojAU_RXSZzWggto3dCa7JK4ax8wmE1665QrNQEtKcXXM_Pu2sKIDDA-k95x7T2_PpVwRFREgjEJOU1IUT4zEkmQhj5gEqpjg1mEZcks_FW_9ZO8grWvIQ2VAFlnYSgwWRA3GT0wRU7vS2pp_UZLxuFb51FkPcjspjiyFuyAn2WNJDeaJ4LApsz966zaXiAz8KJKg1dpcRBRsj0smVaK5taAkfdLQjYYMZAycXlaCK0LVpm_vdtLO9NLJKt5Zmq7hBKmhmuB22Napf4E5SpGw_EUbVRb34_urQ_D6fIuCzS3uEflN2AmkTynkinD64CGpMDCjWQqRAuFtxrjw6MiBZY0rcUlkxAhvudHTwRpIBHIFUrEjo9XE703QBv5ucqwoSmh30th-zpm8dNmeNrYyJpx9gKwsv9aUeXb-_hCsgp2_OdzB7f6HvwnenveNln7X6_rbFsOhFSInRM3Hia28XvWndaaJrawF9Rd2Joitvy2oW2iPRqa2z3tspV30W4Wvtuli8QVAAxRLFiGsZAkDpG9BRkyIKoNDpBJ9M0KE9VJCVJ6HVKRChvpH8qlLc8LfhMhu1VKUcYLwkaSFjsrcXMz_v5omBbhpXZRcIezYlQTCV3RG2HNHC28y9xauu5g4M28yQBedM7dHjrPwZrbrjsdjbzr9HKCPalN75NrObDaej-3FVFdp6h8PBJd1)
+
+## Cancel Hike
+#### Level 1:
+```mermaid
+sequenceDiagram
+    actor User as Organizer / Administrator
+    participant UC as CancelHikeImpl
+    participant HF as HikeFacade
+    participant SF as SignUpFacade
+    participant ES as EmailService
+
+    User->>UC: cancelHike(hikeId, userId, reason)
+
+    UC->>HF: cancelHike(hikeId, userId, reason)
+    HF-->>UC: cancelled hike
+
+    UC->>SF: cancelSignUpsForHike(hikeId)
+    SF-->>UC: affected hikers
+
+    loop each affected hiker
+        UC->>ES: sendCancellationEmail(hiker, hike, reason)
+    end
+
+    UC-->>User: cancellation successful
+```
+#### Level 2:
+```mermaid
+sequenceDiagram
+    actor User as Organizer / Administrator
+    participant UC as CancelHikeImpl
+    participant HF as HikeFacade
+    participant HR as HikeRepository
+    participant H as Hike
+    participant EE as DomainEventEmitter
+    participant SF as SignUpFacade
+    participant SR as SignUpRepository
+    participant S as SignUp
+    participant ES as EmailService
+
+    User->>UC: cancelHike(hikeId, userId, reason)
+
+    UC->>HF: cancelHike(hikeId, userId, reason)
+
+    HF->>HR: findById(hikeId)
+    HR-->>HF: hike
+
+    HF->>H: cancel(reason)
+    H-->>HF: HikeCancelled event
+
+    HF->>HR: save(hike)
+    HF->>EE: emit(HikeCancelled)
+
+    HF-->>UC: cancelled hike
+
+    UC->>SF: cancelSignUpsForHike(hikeId)
+
+    SF->>SR: findByHikeId(hikeId)
+    SR-->>SF: signUps
+
+    loop each confirmed or waitlisted sign-up
+        SF->>S: cancel()
+        S-->>SF: SignUpCancelled event
+        SF->>SR: save(signUp)
+        SF->>EE: emit(SignUpCancelled)
+    end
+
+    SF-->>UC: affected hikers
+
+    loop each affected hiker
+        UC->>ES: sendCancellationEmail(hiker, hike, reason)
+    end
+
+    UC-->>User: cancellation successful
+```
+## Send Hike Reminder
+#### Level 1:
+```mermaid
+sequenceDiagram
+    actor Scheduler as System Scheduler
+    participant UC as SendHikeReminderImpl
+    participant HF as HikeFacade
+    participant SF as SignUpFacade
+    participant WS as WeatherService
+    participant ES as EmailService
+
+    Scheduler->>UC: sendReminder(hikeId)
+
+    UC->>HF: getHike(hikeId)
+    HF-->>UC: hike
+
+    UC->>SF: getConfirmedHikers(hikeId)
+    SF-->>UC: confirmed hikers
+
+    UC->>WS: getForecast(startingPoint, hikeDate)
+    WS-->>UC: forecast or unavailable
+
+    loop each confirmed hiker
+        UC->>ES: sendReminder(hiker, hike, forecast)
+    end
+```
+#### Level 2:
+```mermaid
+sequenceDiagram
+    actor Scheduler as System Scheduler
+    participant UC as SendHikeReminderImpl
+    participant HF as HikeFacade
+    participant HR as HikeRepository
+    participant SF as SignUpFacade
+    participant SR as SignUpRepository
+    participant HikerR as HikerRepository
+    participant WS as WeatherService
+    participant ES as EmailService
+
+    Scheduler->>UC: sendReminder(hikeId)
+
+    UC->>HF: findHike(hikeId)
+
+    HF->>HR: findById(hikeId)
+    HR-->>HF: hike
+    HF-->>UC: hike
+
+    UC->>SF: findConfirmedSignUps(hikeId)
+
+    SF->>SR: findByHikeId(hikeId)
+    SR-->>SF: signUps
+    SF-->>UC: confirmed signUps
+
+    UC->>WS: getForecast(hike.startingPoint, hike.date)
+
+    alt forecast available
+        WS-->>UC: forecast
+    else forecast unavailable
+        WS-->>UC: no forecast
+    end
+
+    loop each confirmed sign-up
+        UC->>HikerR: findById(signUp.hikerId)
+        HikerR-->>UC: hiker
+
+        UC->>ES: sendReminder(hiker.email, hike, forecast)
+    end
+```
 
 ## Generative AI declaration:
 
