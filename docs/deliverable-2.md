@@ -68,9 +68,27 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 - This deliverable defines the Reporting domain model and facade contract, not the complete statistics calculation. Computing report totals requires reading hike and sign-up data owned by other subdomains.
 - No factory is needed for these value objects because construction is direct and their validation is local to the value objects. No reporting domain event is needed for this read-only operation.
 
+### SignUp and Waitlist
+- A hiker must have an active membership to sign up for a hike.
+- A hiker's skill level must be equal to or no more than one level below the hike's difficulty.
+- A hiker can have only one active signup per hike. Cancelled signups do not prevent the hiker from signing up again.
+- When a hike reaches its capacity, additional eligible hikers are placed on a waitlist instead of being confirmed.
+- The waitlist follows a first-in-first-out order based on signup time.
+- A confirmed signup can only be cancelled while its corresponding hike is open or full. A signup cannot be cancelled after the hike is closed. 
+- Cancelling a waitlisted signup removes the hiker from the waitlist but does not affect the hike capacity.
+- If a confirmed signup is cancelled, the earliest waitlist hiker is promoted to confirmed, if one exists. If a confirmed signup is cancelled and there are no waitlisted hikers, the newly available spot remains open. 
+
 ### Identifier type note
 
 - `UserId`, `HikerId`, and `TrailId` are domain-specific names represented by `UUID` aliases in the current implementation. This communicates intent but does not provide compile-time protection against mixing identifiers.
+
+## Design Decisions
+- Data passes into use cases as DTOs in the application layer so domain entities are never exposed.
+- Domain events are used instead of calling a notification service directly. Where a use case says "the system emails the hiker", the domain emits an event through an EventEmitter interface and the email is a reaction to it. 
+- Enumeration-based value objects are used to represent concepts with a fixed set of possible values, such as HikeStatus, SkillLevel, SignUpStatus. This ensures that only predefined, valid values can be assigned to these attributes.
+- SignUp is modeled as a separate entity with its own ID, signup time, hiker ID, hike Id, and status.
+- Waitlisted signups are retrieved in chronoogical order using signup time so that the earliest signup can be promoted when a confirmed signup is cancelled.
+- Hike status changes are delegated to HikeFacade instead of allowing signup operations to modify hike information directly
 
 ## CI Bonus Evidence
 
@@ -87,6 +105,9 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 #### Hiker:
 
 [![](https://mermaid.ink/img/pako:eNp1VNGOojAU_RXSZzWggto3dCa7JK4ax8wmE1665QrNQEtKcXXM_Pu2sKIDDA-k95x7T2_PpVwRFREgjEJOU1IUT4zEkmQhj5gEqpjg1mEZcks_FW_9ZO8grWvIQ2VAFlnYSgwWRA3GT0wRU7vS2pp_UZLxuFb51FkPcjspjiyFuyAn2WNJDeaJ4LApsz966zaXiAz8KJKg1dpcRBRsj0smVaK5taAkfdLQjYYMZAycXlaCK0LVpm_vdtLO9NLJKt5Zmq7hBKmhmuB22Napf4E5SpGw_EUbVRb34_urQ_D6fIuCzS3uEflN2AmkTynkinD64CGpMDCjWQqRAuFtxrjw6MiBZY0rcUlkxAhvudHTwRpIBHIFUrEjo9XE703QBv5ucqwoSmh30th-zpm8dNmeNrYyJpx9gKwsv9aUeXb-_hCsgp2_OdzB7f6HvwnenveNln7X6_rbFsOhFSInRM3Hia28XvWndaaJrawF9Rd2Joitvy2oW2iPRqa2z3tspV30W4Wvtuli8QVAAxRLFiGsZAkDpG9BRkyIKoNDpBJ9M0KE9VJCVJ6HVKRChvpH8qlLc8LfhMhu1VKUcYLwkaSFjsrcXMz_v5omBbhpXZRcIezYlQTCV3RG2HNHC28y9xauu5g4M28yQBedM7dHjrPwZrbrjsdjbzr9HKCPalN75NrObDaej-3FVFdp6h8PBJd1?type=png)
+
+#### SignUp:
+![](./images/signupdomainmodel.png)
 
 #### Trail:
 ```mermaid
@@ -236,6 +257,22 @@ WeatherService --> WeatherForecast
 #### Level 2:
 
 [![](https://mermaid.ink/img/pako:eNptkkFOwzAQRa9izQpEKE3SJsGCbgoIFmyQ2KBsTDxtLRI72E4FVD0RR2DHyRgnpQJBVk7--_O_nNlAZSQCB4fPHeoKL5RYWtGUmtHTCutVpVqhPbufM-HY53vnkFXC4efH2aM9mc1r4_BaPeFfx_VVcPAgXolKyP-Quz1yh61xyhv7-g8WqJV64kPQAFCh49nsiGI4q75bHBCFN_JwQKgBIZTCg5uds4XS8jdiWt9rytERNTOWLbq6jpjQkkkUslYa2YryW-EcysH1c_gu_eDwr0S5Tqz7Ur9UEkNrbJQPpfs7lJdr1D6go3051Ls8KlJ5tRYeyV1qiGBplQS-ELXDCBq0jQjvsAl8CX6FDZbA6WhRdi_HlamNLaHUW_LSnT4Y0wD3tiO3Nd1ytZ_VtZJidmuw_2qpCtq56bQHHk_6GcA38AI8j0dJPk1PJ0lW5PE0J_GVmHExypIkzZK8yNNskhfbCN761PEoT8bTLI3jNCvIlmQRoAy__nbYxX4lt182Zc_W?type=png)](https://mermaid.live/edit#pako:eNplkb1uwyAURl_FulMrOW6MHXBRlcVVlA4du1ReCNzEVmNIMUhpIz9RH6FbnqzYlrOU4QrQOd_l5wLSKAQOHX561BKfG3Gwoq10FMZUT8K6RjYnoV30Vkaii64_vsNIig6vv087-7Auj6bDbfOB_43tZjL2Qgo18wO6GTcqPSkheLFeB5pHcg67q0N5UfcQw8E2CvheHDuMoUXbimENl0GuwNXYYgU8TC0qf15IczS2gkr3wQ3HeDemBe6sD7Y1_lDfsvxJCTff-oagVmhL47UDni7HCOAXOANnaULYKnvMCS1YumJ5DF8DUySUkIwSVrCM5qzoY_gemy4TRpYrmqVpRougERoDqsYZ-zq9_PgB_R9X8H4K)
+
+## Sign Up For Hike:
+
+#### Level 1:
+![](./images/signupforhikeL1.png)
+
+#### Level 2:
+![](./images/signupforhikeL2.png)
+
+## Cancel Sign Up:
+
+#### Level 1:
+![](./images/cancelsignupL1.png)
+
+#### Level 2:
+![](./images/cancelsignupL2.png)
 
 ## Register hiker:
 
