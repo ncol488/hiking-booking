@@ -16,6 +16,7 @@ import seg3x02.hikingsystem.contracts.stubs.StubUpdateHikerFacade
 import seg3x02.hikingsystem.domain.hikerManagement.entities.*
 
 import java.time.LocalDateTime
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import kotlin.String
@@ -74,6 +75,13 @@ class UpdateHikerSteps {
         hikerFacade.hikers[targetHikerId] = createDefaultHiker(targetHikerId, MembershipStatus.ACTIVE)
     }
 
+    @Given("a hiker or administrator with an active membership is signed in")
+    fun activeHikerOrAdministratorSignedIn() {
+        hikerFacade.hikers[targetHikerId] = createDefaultHiker(targetHikerId, MembershipStatus.ACTIVE)
+        hikerFacade.hikers[adminId] = createDefaultHiker(adminId, MembershipStatus.ACTIVE)
+        activeActorId = targetHikerId
+    }
+
     @Given("a signed-in administrator with an active membership")
     fun activeAdminSignedIn() {
         activeActorId = adminId
@@ -85,6 +93,26 @@ class UpdateHikerSteps {
         if (!hikerFacade.existsHiker(targetHikerId)) {
             hikerFacade.hikers[targetHikerId] = createDefaultHiker(targetHikerId)
         }
+    }
+
+    @Given("a hiker selects to update information")
+    fun hikerSelectsToUpdateInformation() {
+        activeActorId = targetHikerId
+    }
+
+    @Given("an administrator selects a hiker to update information")
+    fun administratorSelectsHikerToUpdateInformation() {
+        activeActorId = adminId
+    }
+
+    @Given("the systems presents a form with the current information")
+    fun systemPresentsCurrentHikerInformation() {
+        presentedHiker = hikerFacade.hikers[targetHikerId]
+    }
+
+    @Given("the systems presents a form with the hiker's current information")
+    fun systemPresentsSelectedHikerInformation() {
+        presentedHiker = hikerFacade.hikers[targetHikerId]
     }
 
     @Given("an existing hiker with a membership status of {string}")
@@ -111,6 +139,24 @@ class UpdateHikerSteps {
         }
     }
 
+    @When("the hiker modifies the information and submits it")
+    fun hikerModifiesInformationAndSubmits() {
+        hikerUpdatesInformation()
+    }
+
+    @When("the administrator modifies the {word}")
+    fun administratorModifiesMembershipStatus(currentStatus: String) {
+        val nextStatus = when (currentStatus.lowercase()) {
+            "active" -> MembershipStatus.INACTIVE
+            "inactive" -> MembershipStatus.ACTIVE
+            else -> throw IllegalArgumentException("Unsupported membership status: $currentStatus")
+        }
+        dto.membershipStatus = nextStatus
+        attempt {
+            updateHikerUseCase.updateHiker(targetHikerId, dto)
+        }
+    }
+
     @When("the administrator updates the hiker's membership status to {string}")
     fun adminUpdatesMembershipStatus(newStatus: String) {
         val status = MembershipStatus.valueOf(newStatus.uppercase())
@@ -125,30 +171,49 @@ class UpdateHikerSteps {
         val data = dataTable.asMap(String::class.java, String::class.java)
         val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
 
-        val cert = LeaderCertification(
-            certificationNumber = data["Number"] ?: error("Missing certification number"),
-            issueDate = LocalDateTime.parse(data["Issue Date"], formatter),
-            expiryDate = LocalDateTime.parse(data["Expiry Date"], formatter)
+        val certNumber = data["number"] ?: error("Missing certification number")
+        val issueDate = LocalDate.parse(data["issue date"], formatter)
+        val expiryDate = LocalDate.parse(data["expiry date"], formatter)
+        dto = dto.copy(
+            certificationNumber = certNumber,
+            certificationIssueDate = issueDate,
+            certificationExpiryDate = expiryDate
         )
-
         attempt {
             updateHikerUseCase.updateHiker(targetHikerId, dto)
         }
     }
 
+    @When("the administrator adds a new certification:")
+    fun administratorAddsCertification(dataTable: DataTable) {
+        adminRecordsCertification(dataTable)
+    }
+
     @When("the administrator updates the hiker's organizer level to {string}")
     fun adminUpdatesOrganizerLevel(levelStr: String) {
-        val level = OrganizerLevel.valueOf(levelStr.replace(" ", "_").uppercase())
+        val level = parseOrganizerLevel(levelStr)
         attempt {
             dto.organizerLevel = level
             updateHikerUseCase.updateHiker(targetHikerId, dto)
         }
     }
 
+    @When("the administrator updates the hiker's organizer level to be {string}")
+    fun administratorSetsOrganizerLevel(level: String) {
+        adminUpdatesOrganizerLevel(level)
+    }
+
     @Then("the system updates the hiker's information")
     fun systemUpdatesHikerInfo() {
         assertNull(error, "Expected update to succeed, but got error: $error")
         assertEquals(targetHikerId, hikerFacade.lastUpdatedHikerId)
+    }
+
+    @Then("the system updates the form")
+    fun systemUpdatesForm() {
+        systemUpdatesHikerInfo()
+        presentedHiker = hikerFacade.hikers[targetHikerId]
+        assertNotNull(presentedHiker)
     }
 
     @Then("the profile form displays the updated information")
@@ -160,6 +225,17 @@ class UpdateHikerSteps {
     @Then("the system validates and saves the hiker's information")
     fun systemValidatesAndSaves() {
         assertNull(error, "Expected successful validation and save: $error")
+    }
+
+    @Then("the system validates the information and updates the form")
+    fun systemValidatesInformationAndUpdatesForm() {
+        systemValidatesAndSaves()
+        assertEquals(targetHikerId, hikerFacade.lastUpdatedHikerId)
+    }
+
+    @Then("the hiker's status is now {word}")
+    fun hikerStatusIsNow(expectedStatus: String) {
+        hikerStatusUpdatedTo(expectedStatus)
     }
 
     @Then("the hiker's membership status is updated to {string}")
@@ -175,10 +251,22 @@ class UpdateHikerSteps {
         assertEquals(certNumber, cert?.certificationNumber)
     }
 
+    @Then("a new certification instance is created and added to the hiker's profile")
+    fun newCertificationIsAddedToProfile() {
+        val expectedNumber = dto.certificationNumber
+        assertNotNull(expectedNumber)
+        certAssociatedWithHiker(expectedNumber!!)
+    }
+
     @Then("the hiker's organizer level is set to {string}")
     fun organizerLevelSet(expectedLevel: String) {
-        val expected = OrganizerLevel.valueOf(expectedLevel.replace(" ", "_").uppercase())
+        val expected = parseOrganizerLevel(expectedLevel)
         assertEquals(expected, hikerFacade.hikers[targetHikerId]?.organizerLevel)
+    }
+
+    @Then("the hiker's new organizer level is {string}")
+    fun newOrganizerLevelIs(expectedLevel: String) {
+        organizerLevelSet(expectedLevel)
     }
 
     @Then("the hiker becomes an active hike organizer")
@@ -190,4 +278,10 @@ class UpdateHikerSteps {
             "Hiker should have an active organizer level"
         )
     }
+
+    private fun parseOrganizerLevel(level: String): OrganizerLevel =
+        when (level.replace(" ", "_").uppercase()) {
+            "HIKING_ORGANIZER" -> OrganizerLevel.ORGANIZER
+            else -> OrganizerLevel.valueOf(level.replace(" ", "_").uppercase())
+        }
 }

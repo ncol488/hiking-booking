@@ -3,6 +3,8 @@ package seg3x02.hikingsystem.application.usecases.implementation
 import seg3x02.hikingsystem.application.dtos.queries.RegisterHikerDto
 import seg3x02.hikingsystem.application.usecases.RegisterHiker
 import seg3x02.hikingsystem.domain.hikerManagement.facades.HikerFacade
+import java.time.LocalDate
+import java.time.Period
 import java.util.UUID
 
 class RegisterHikerImpl(
@@ -28,5 +30,10 @@ private fun validatePreconditions(dto: RegisterHikerDto) {
         }
         if (!dto.waiverAccepted) {
             throw IllegalArgumentException("Hiker cannot be registered: waiver must be accepted")
+        }
+        if (Period.between(dto.dateOfBirth, LocalDate.now()).years < 18 &&
+            dto.guardianName.isNullOrBlank()
+        ) {
+            throw IllegalArgumentException("Hiker cannot be registered: guardian name is required for minors")
         }
 }
