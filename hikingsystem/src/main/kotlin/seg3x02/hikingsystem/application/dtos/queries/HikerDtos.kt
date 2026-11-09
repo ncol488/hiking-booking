@@ -1,6 +1,7 @@
 package seg3x02.hikingsystem.application.dtos.queries
 
 import seg3x02.hikingsystem.domain.hikerManagement.entities.MembershipStatus
+import seg3x02.hikingsystem.domain.hikerManagement.entities.OrganizerLevel
 import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import java.time.LocalDate
 
@@ -17,7 +18,7 @@ data class RegisterHikerDto(
     val address: AddressDto,
     val dateOfBirth: LocalDate,
     val emergencyContact: EmergencyContactDto,
-    val skillLevel: String,
+    val skillLevel: SkillLevel,
     val waiverAccepted: Boolean,
     val guardianName: String? = null,
 )
@@ -28,10 +29,10 @@ data class UpdateHikerDto(
     val phone: String? = null,
     val address: AddressDto? = null,
     val emergencyContact: EmergencyContactDto? = null,
-    val skillLevel: String? = null,
-    val membershipStatus: String? = null,
+    var skillLevel: SkillLevel? = null,
+    var membershipStatus: MembershipStatus? = null,
     val certificationNumber: String? = null,
     val certificationIssueDate: LocalDate? = null,
     val certificationExpiryDate: LocalDate? = null,
-    val organizerLevel: String? = null,
+    var organizerLevel: OrganizerLevel,
 )
