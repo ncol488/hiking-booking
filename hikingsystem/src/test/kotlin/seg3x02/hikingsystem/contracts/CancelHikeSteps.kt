@@ -123,8 +123,14 @@ class CancelHikeSteps {
         useCase.cancelHike(
             CancelHikeDto(
                 hikeId = hikeId,
-                userId = currentUserId,
-                reason = reason
+                cancelledByEmail = if (currentUserId == organizerId) {
+                    "organizer@example.com"
+                } else {
+                    "admin@example.com"
+                },
+                cancellationReason = reason
+    )
+)
             )
         )
     }
