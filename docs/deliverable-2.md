@@ -96,6 +96,7 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 - The GitHub Actions workflow is manually triggered from the Actions tab with `workflow_dispatch`; it does not run on each push.
 - The workflow runs `./gradlew test`. The Cucumber suite selects the `contracts` directory, so the task runs the team's contracts along with unit tests.
 - First test-execution run: [GitHub Actions run #6](https://github.com/SEG3102-Fall2026/seg3102-f26-group-04/actions/runs/42440380798) was set up after implementation work had already begun, so it does not show every contract failing from the start of the process. By this run, the four Browse Hikes scenarios were implemented and passed; the overall run failed because other contracts still had undefined steps.
+- Successful test-execution run: [GitHub Actions run 42552763783](https://github.com/SEG3102-Fall2026/seg3102-f26-group-04/actions/runs/42552763783) completed successfully, with the `./gradlew test` workflow passing.
 
 ## Domain model:
 
