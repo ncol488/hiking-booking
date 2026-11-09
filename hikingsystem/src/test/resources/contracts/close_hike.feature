@@ -2,7 +2,7 @@ Feature: Close Hike
     Close hike should close registration when the registration deadline of a hike is reached.
 
     Background:
-        Given a hike identified by hikeId exists
+        Given a lifecycle hike identified by hikeId exists
 
     # registration deadline is reached
     Scenario: Successful closing of hike

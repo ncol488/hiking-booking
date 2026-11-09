@@ -73,7 +73,7 @@ class InMemorySignUpRepository : SignUpRepository {
     }
 }
 
-class StubSignUpFacade(
+class InMemorySignUpFacade(
     private val hikeFacade: HikeFacade,
     private val factory: SignUpFactory,
     private val repository: InMemorySignUpRepository,
@@ -121,6 +121,22 @@ class StubSignUpFacade(
         repository.save(s)
         emitter.emit(SignUpCancelled(s.id, s.hikerId, s.hikeId))
     }
+
+    override fun getSignUpsForHike(hikeId: UUID): List<SignUp> =
+        repository.store.values.filter { it.hikeId == hikeId }
+
+    override fun cancelAllSignUpsForHike(hikeId: UUID): List<SignUp> {
+        val affected = getSignUpsForHike(hikeId).filter {
+            it.status == SignUpStatus.CONFIRMED ||
+                it.status == SignUpStatus.WAITLISTED
+        }
+        affected.forEach {
+            it.status = SignUpStatus.CANCELLED
+            repository.save(it)
+            emitter.emit(SignUpCancelled(it.id, it.hikerId, it.hikeId))
+        }
+        return affected
+    }
 }
 
 class StubHikeAndHikerFacade(private val repository: InMemorySignUpRepository): HikeFacade, HikerFacade {
@@ -154,6 +170,8 @@ class StubHikeAndHikerFacade(private val repository: InMemorySignUpRepository): 
         throw unsupported()
     }
     override fun checkDeadline(deadline: LocalDateTime, startDateTime: LocalDateTime): Boolean = throw unsupported()
+    override fun getHike(hikeId: UUID): seg3x02.hikingsystem.domain.hikeManagement.entities.Hike? =
+        throw unsupported()
     
     override fun getSkillProfile(hikerId: UUID): HikerSkillProfileDto = throw unsupported()
     override fun getDisplayName(hikerId: UUID): String = throw unsupported()
@@ -167,4 +185,5 @@ class StubHikeAndHikerFacade(private val repository: InMemorySignUpRepository): 
     ): Boolean = throw unsupported()
     
     override fun existsHiker(hikerId: UUID): Boolean = throw unsupported()
+    override fun getEmail(hikerId: UUID): String = throw unsupported()
 }

@@ -26,6 +26,10 @@ class StubCreateHikeTrailFacade : TrailFacade {
         hikingPermitted && inOpenSeason
 
     override fun getTrailDifficulty(trailId: UUID): SkillLevel? = difficulty
+
+    override fun getTrailName(trailId: UUID): String = "Test Trail"
+
+    override fun getStartingPoint(trailId: UUID): String = "Test Starting Point"
 }
 
 class StubCreateHikeHikerFacade : HikerFacade {
@@ -57,6 +61,9 @@ class StubCreateHikeHikerFacade : HikerFacade {
 
     override fun getHikerSkill(hikerId: UUID): SkillLevel =
         throw UnsupportedOperationException("Hiker skill lookup is outside this contract")
+
+    override fun getEmail(hikerId: UUID): String =
+        throw UnsupportedOperationException("Hiker email lookup is outside this contract")
 }
 
 // temporary stand-in for HikeFacadeImpl: create and close use the repository and factory stubs
@@ -106,4 +113,7 @@ class StubCreateHikeHikeFacade(
 
     override fun markHikeAsOpen(hikeId: UUID): Unit =
         throw UnsupportedOperationException("Outside this contract")
+
+    override fun getHike(hikeId: UUID): seg3x02.hikingsystem.domain.hikeManagement.entities.Hike? =
+        throw UnsupportedOperationException("Hike lookup is outside this contract")
 }

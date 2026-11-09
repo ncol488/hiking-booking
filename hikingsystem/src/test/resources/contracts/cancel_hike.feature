@@ -2,7 +2,7 @@ Feature: Cancel Hike
     Cancel hike should allow the hike organizer or an administrator to cancel a hike before it starts.
 
     Background:
-        Given a hike identified by hikeId exists
+        Given a hike to be cancelled exists
         And the hike has not started
 
     Scenario: Successful cancellation by hiking organizer

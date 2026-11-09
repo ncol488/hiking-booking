@@ -111,7 +111,7 @@ class HikeLifecycleSteps : En {
         }
 
         // CLOSE HIKE
-        Given("a hike identified by hikeId exists") {
+        Given("a lifecycle hike identified by hikeId exists") {
             hike = buildHike(LocalDateTime.now().plusDays(3), HikeStatus.OPEN)
             hikeRepository.save(hike!!)
         }

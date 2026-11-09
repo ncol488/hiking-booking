@@ -17,6 +17,7 @@ import seg3x02.hikingsystem.contracts.stubs.StubTrailFacade
 import seg3x02.hikingsystem.contracts.stubs.WeatherServiceStub
 import seg3x02.hikingsystem.domain.hikeManagement.entities.Hike
 import seg3x02.hikingsystem.domain.hikeManagement.entities.HikeStatus
+import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import seg3x02.hikingsystem.domain.notification.entities.SignUp
 import seg3x02.hikingsystem.domain.notification.entities.SignUpStatus
 import java.time.Duration
@@ -68,7 +69,7 @@ class SendHikeReminderSteps {
             startDateTime = hikeDateTime,
             duration = Duration.ofHours(2),
             capacity = 10,
-            deadline = hikeDateTime.minusDays(1),
+            registrationDeadline = hikeDateTime.minusDays(1),
             status = HikeStatus.values().first()
         )
 

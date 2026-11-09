@@ -32,7 +32,7 @@ class SignUpSteps {
     private val factory = StubSignUpFactory()
     private val emitter = RecordingEventEmitter()
     private val facades = StubHikeAndHikerFacade(repository)
-    private val signUpFacade = StubSignUpFacade(facades, factory, repository, emitter)
+    private val signUpFacade = InMemorySignUpFacade(facades, factory, repository, emitter)
     private val signUpForHike = SignUpForHikeImpl(facades, facades, signUpFacade)
     private val cancelSignUp = CancelSignUpImpl(facades, signUpFacade)
     
