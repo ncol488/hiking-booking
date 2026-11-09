@@ -2,7 +2,7 @@ Feature: Send Hike Reminder
     Send hike reminder should notify confirmed hikers one day before a hike.
 
     Background:
-        Given a hike identified by hikeId exists
+        Given a reminder hike identified by hikeId exists
         And the hike takes place tomorrow
         And the hike has hikers with confirmed sign ups
 

@@ -15,8 +15,8 @@ import seg3x02.hikingsystem.contracts.stubs.StubHikerFacade
 import seg3x02.hikingsystem.contracts.stubs.StubSignUpFacade
 import seg3x02.hikingsystem.domain.hikeManagement.entities.Hike
 import seg3x02.hikingsystem.domain.hikeManagement.entities.HikeStatus
-import seg3x02.hikingsystem.domain.hikeManagement.entities.SkillLevel
 import seg3x02.hikingsystem.domain.hikeManagement.facades.HikeFacade
+import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import seg3x02.hikingsystem.domain.notification.entities.SignUp
 import seg3x02.hikingsystem.domain.notification.entities.SignUpStatus
 import java.time.LocalDate
@@ -55,7 +55,7 @@ class CancelHikeSteps {
     private var currentUserId: UUID = organizerId
     private var cancellationReason = ""
 
-    @Given("a hike identified by hikeId exists")
+    @Given("a hike to be cancelled exists")
     fun hikeExists() {
         hikeFacade.hikeExists = true
     }
@@ -129,8 +129,6 @@ class CancelHikeSteps {
                     "admin@example.com"
                 },
                 cancellationReason = reason
-    )
-)
             )
         )
     }

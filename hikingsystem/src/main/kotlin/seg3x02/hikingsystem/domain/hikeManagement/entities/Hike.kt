@@ -15,7 +15,7 @@ class Hike(
     val startDateTime: LocalDateTime,
     val duration: Duration,
     val capacity: Int,
-    val deadline: LocalDateTime,
+    val registrationDeadline: LocalDateTime,
     var status: HikeStatus
 ) {
     val participants: MutableList<UUID> = ArrayList()
