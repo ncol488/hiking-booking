@@ -9,15 +9,15 @@ Feature: Sign Up For Hike
   # hiker signs up for hike with multiple spots available
   Scenario: Successful sign up to hike with more than one spot available
   Given a hiker selects an open hike that has 3 spots available
-  And the hike difficultly is within one of the hiker's skill level
+  And the hike difficulty is within one of the hiker's skill level
   When the hiker confirms sign up
   Then the system confirms the sign up
-  And the systems emails the hiker the confirmation of sign up
+  And the system emails the hiker the confirmation of sign up
 
    # hiker signs up for hike with one spot available
     Scenario: Successful sign up to hike with one spot available
       Given a hiker selects an open hike that has 1 spot available
-      And the hike difficultly is within one of the hiker's skill level
+      And the hike difficulty is within one of the hiker's skill level
       When the hiker confirms sign up
       Then the system confirms the sign up
       And the system emails the hiker the confirmation of sign up
@@ -26,7 +26,7 @@ Feature: Sign Up For Hike
   #hiker signs up to waitlist for hike with no available spots
     Scenario: Successful sign up to waitlist
       Given a hiker selects an open hike that has 2 hikers on the waitlist
-      And the hike difficultly is within one of the hiker's skill level
+      And the hike difficulty is within one of the hiker's skill level
       When the hiker confirms sign up
       Then the hiker is added to the waitlist at position 3
       And the system emails the hiker their waitlist position
