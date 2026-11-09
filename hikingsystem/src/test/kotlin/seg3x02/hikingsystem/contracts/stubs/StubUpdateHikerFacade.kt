@@ -5,6 +5,7 @@ import seg3x02.hikingsystem.application.dtos.queries.RegisterHikerDto
 import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
 import seg3x02.hikingsystem.domain.hikerManagement.entities.Hiker
 import seg3x02.hikingsystem.domain.hikerManagement.entities.HikerId
+import seg3x02.hikingsystem.domain.hikerManagement.entities.LeaderCertification
 import seg3x02.hikingsystem.domain.hikerManagement.entities.MembershipStatus
 import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import seg3x02.hikingsystem.domain.hikerManagement.facades.HikerFacade
@@ -34,7 +35,20 @@ class StubUpdateHikerFacade : HikerFacade {
         // Update domain entity attributes based on the incoming DTO
         hikers[hikerId] = existingHiker.copy(
             membershipStatus = hikerInfo.membershipStatus ?: existingHiker.membershipStatus,
-            organizerLevel = hikerInfo.organizerLevel ?: existingHiker.organizerLevel
+            organizerLevel = hikerInfo.organizerLevel,
+            leaderCertification = if (
+                hikerInfo.certificationNumber != null &&
+                hikerInfo.certificationIssueDate != null &&
+                hikerInfo.certificationExpiryDate != null
+            ) {
+                LeaderCertification(
+                    certificationNumber = hikerInfo.certificationNumber,
+                    issueDate = hikerInfo.certificationIssueDate.atStartOfDay(),
+                    expiryDate = hikerInfo.certificationExpiryDate.atStartOfDay()
+                )
+            } else {
+                existingHiker.leaderCertification
+            }
         )
         return true
     }

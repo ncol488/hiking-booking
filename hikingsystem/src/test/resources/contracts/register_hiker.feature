@@ -35,7 +35,7 @@ Feature: Register Hiker
     Then a hiker profile for "email@example.com" should be created with status 'Active'
     And the guardian name should be associated to the profile
     And the invitation code should be deactivated
-    And a liabilityWaiver instance should created and associated to the profile of "email@example.com"
+    And a liabilityWaiver instance should be created and associated to the profile of "email@example.com"
 
     #negative scenarios
   Scenario: No guardian provided for a minor hiker
