@@ -6,7 +6,7 @@ import java.util.*
 import kotlin.collections.HashMap
  
 class HikeRepositoryStub : HikeRepository {
-   private val hikes:MutableMap <UUID, Hike> = HashMap()
+    val hikes:MutableMap <UUID, Hike> = HashMap()
  
     override fun save(hike: Hike): Hike {
         hikes[hike.id] = hike
