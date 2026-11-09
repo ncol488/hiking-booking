@@ -12,7 +12,7 @@ class Hike(
     val description: String,
     val trail: UUID,
     val organizer: UUID,
-    private val startDateTime: LocalDateTime,
+    val startDateTime: LocalDateTime,
     val duration: Duration,
     val capacity: Int,
     val registrationDeadline: LocalDateTime,

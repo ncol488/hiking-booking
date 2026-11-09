@@ -9,4 +9,6 @@ interface SignUpFacade {
     fun hasNoActiveSignUp(signUpInfo: SignUpCreateDto): Boolean
     fun getStatus(signUpId: UUID): SignUpStatus
     fun cancelSignUp(cancelInfo: SignUpCancelDto)
+    fun getSignUpsForHike(hikeId: UUID): List<SignUp>
+    fun cancelAllSignUpsForHike(hikeId: UUID): List<SignUp>
 }

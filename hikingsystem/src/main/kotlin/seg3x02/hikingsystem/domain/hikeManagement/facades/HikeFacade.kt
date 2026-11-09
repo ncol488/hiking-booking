@@ -9,6 +9,7 @@ import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
+import seg3x02.hikingsystem.domain.hikeManagement.entities.Hike
 
 interface HikeFacade {
     fun searchOpenHikes(criteria: BrowseHikesDto, today: LocalDate): List<BrowseHikeResultDto>
@@ -24,4 +25,5 @@ interface HikeFacade {
     fun isOneSpotLeft(hikeId: UUID): Boolean
     fun markHikeAsFull(hikeId: UUID)
     fun markHikeAsOpen(hikeId: UUID)
+    fun getHike(hikeId: UUID): Hike?
 }
