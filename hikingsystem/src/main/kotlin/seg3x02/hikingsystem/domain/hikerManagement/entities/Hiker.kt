@@ -8,8 +8,9 @@ data class Hiker(
     var profile: Profile,
     var membershipStatus: MembershipStatus,
     var waiverAcceptance: WaiverAcceptance,
-    var leaderCertification: LeaderCertification ?= null,
+    var leaderCertification: LeaderCertification? = null,
     var organizerLevel: OrganizerLevel,
-    ) {
+    val email: String = "",
+) {
 }
 
