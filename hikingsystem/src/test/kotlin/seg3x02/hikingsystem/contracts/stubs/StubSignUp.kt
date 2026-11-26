@@ -49,9 +49,15 @@ class InMemorySignUpRepository : SignUpRepository {
         it.hikerId == hikerId && it.hikeId == hikeId && it.status.canBeCancelled()
     }
 
-    fun countConfirmed(hikeId: UUID): Int = store.values.count {
+    override fun countConfirmed(hikeId: UUID): Int = store.values.count {
         it.hikeId == hikeId && it.status.isConfirmed()
     }
+
+    override fun findByHike(hikeId: UUID): List<SignUp> =
+        store.values.filter { it.hikeId == hikeId }.sortedBy { it.signUpTime }
+
+    override fun findByHiker(hikerId: UUID): List<SignUp> =
+        store.values.filter { it.hikerId == hikerId }.sortedBy { it.signUpTime }
 
     fun waitlist(hikeId: UUID): List<SignUp> = store.values.filter {
         it.hikeId == hikeId && it.status.isWaitlisted()
