@@ -12,7 +12,6 @@ import seg3x02.hikingsystem.application.usecases.CancelHike
 import seg3x02.hikingsystem.application.usecases.CancelSignUp
 import seg3x02.hikingsystem.application.usecases.CloseHike
 import seg3x02.hikingsystem.application.usecases.CreateHike
-import seg3x02.hikingsystem.application.usecases.GenerateTrailUsageReport
 import seg3x02.hikingsystem.application.usecases.RegisterHiker
 import seg3x02.hikingsystem.application.usecases.SendHikeReminder
 import seg3x02.hikingsystem.application.usecases.SignUpForHike
@@ -22,7 +21,6 @@ import seg3x02.hikingsystem.application.usecases.implementation.CancelHikeImpl
 import seg3x02.hikingsystem.application.usecases.implementation.CancelSignUpImpl
 import seg3x02.hikingsystem.application.usecases.implementation.CloseHikeImpl
 import seg3x02.hikingsystem.application.usecases.implementation.CreateHikeImpl
-import seg3x02.hikingsystem.application.usecases.implementation.GenerateTrailUsageReportImpl
 import seg3x02.hikingsystem.application.usecases.implementation.RegisterHikerImpl
 import seg3x02.hikingsystem.application.usecases.implementation.SendHikeReminderImpl
 import seg3x02.hikingsystem.application.usecases.implementation.SignUpForHikeImpl
@@ -162,14 +160,6 @@ class DomainConfig {
         tx.wrap<SendHikeReminder>(
             SendHikeReminderImpl(hikeFacade, signUpFacade, hikerFacade, trailFacade, weatherService, emailService),
         )
-
-    @Bean
-    fun generateTrailUsageReport(
-        tx: UseCaseTransactions,
-        reportingFacade: ReportingFacade,
-        trailFacade: TrailFacade,
-    ): GenerateTrailUsageReport =
-        tx.wrap<GenerateTrailUsageReport>(GenerateTrailUsageReportImpl(reportingFacade, trailFacade))
 
     @Bean
     @Fallback

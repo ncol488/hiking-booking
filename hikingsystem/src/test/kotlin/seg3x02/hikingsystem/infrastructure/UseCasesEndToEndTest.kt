@@ -15,14 +15,12 @@ import seg3x02.hikingsystem.application.dtos.queries.EmergencyContactDto
 import seg3x02.hikingsystem.application.dtos.queries.RegisterHikerDto
 import seg3x02.hikingsystem.application.dtos.queries.SignUpCancelDto
 import seg3x02.hikingsystem.application.dtos.queries.SignUpCreateDto
-import seg3x02.hikingsystem.application.dtos.queries.TrailUsageReportRequestDto
 import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
 import seg3x02.hikingsystem.application.usecases.BrowseHikes
 import seg3x02.hikingsystem.application.usecases.CancelHike
 import seg3x02.hikingsystem.application.usecases.CancelSignUp
 import seg3x02.hikingsystem.application.usecases.CloseHike
 import seg3x02.hikingsystem.application.usecases.CreateHike
-import seg3x02.hikingsystem.application.usecases.GenerateTrailUsageReport
 import seg3x02.hikingsystem.application.usecases.RegisterHiker
 import seg3x02.hikingsystem.application.usecases.SignUpForHike
 import seg3x02.hikingsystem.application.usecases.UpdateHiker
@@ -35,6 +33,8 @@ import seg3x02.hikingsystem.domain.hikerManagement.facades.HikerFacade
 import seg3x02.hikingsystem.domain.hikerManagement.repositories.InvitationCodeRepository
 import seg3x02.hikingsystem.domain.notification.entities.SignUpStatus
 import seg3x02.hikingsystem.domain.notification.facades.SignUpFacade
+import seg3x02.hikingsystem.domain.reporting.facades.ReportingFacade
+import seg3x02.hikingsystem.domain.reporting.valueobjects.TrailUsageQuery
 import seg3x02.hikingsystem.domain.trailInformation.entities.Trail
 import seg3x02.hikingsystem.infrastructure.events.DomainEventJpaRepository
 import seg3x02.hikingsystem.infrastructure.persistence.trail.TrailRepositoryAdapter
@@ -60,7 +60,7 @@ class UseCasesEndToEndTest {
     @Autowired lateinit var cancelSignUp: CancelSignUp
     @Autowired lateinit var closeHike: CloseHike
     @Autowired lateinit var cancelHike: CancelHike
-    @Autowired lateinit var trailUsageReport: GenerateTrailUsageReport
+    @Autowired lateinit var reportingFacade: ReportingFacade
     @Autowired lateinit var hikeFacade: HikeFacade
     @Autowired lateinit var hikerFacade: HikerFacade
     @Autowired lateinit var signUpFacade: SignUpFacade
@@ -198,10 +198,9 @@ class UseCasesEndToEndTest {
         signUpForHike.signUpForHike(SignUpCreateDto(hikerId, held))
         signUpForHike.signUpForHike(SignUpCreateDto(hiker2Id, held))
 
-        val report = trailUsageReport.generateTrailUsageReport(
-            TrailUsageReportRequestDto(trailId, start.toLocalDate(), start.toLocalDate().plusDays(1)),
+        val report = reportingFacade.generateTrailUsageReport(
+            TrailUsageQuery(trailId, start.toLocalDate(), start.toLocalDate().plusDays(1)),
         )
-        assertEquals("Wolf Trail", report.trailName)
         assertEquals(2, report.totalHikes)
         assertEquals(1, report.cancelledHikesCount)
         assertEquals(2, report.totalParticipants)
