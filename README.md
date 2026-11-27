@@ -17,3 +17,84 @@ For more information about the CAR-HMS, please consult the initial requirements 
 | Nicole Ao |ncol488 |
 | Keno Obuwoma |oobuw041 |
 | Tristan Lauter |tristan017 |
+
+## Running the application
+
+### With Docker Compose (recommended)
+
+Requirements: Docker with Compose v2.
+
+```bash
+cp .env.example .env        # optional: the defaults work without a .env file
+docker compose up --build
+```
+
+| Container | What it runs | Reached at |
+|---|---|---|
+| `frontend` | Angular app served by nginx; forwards `/api/*` to the backend | http://localhost:4200 |
+| `backend` | Spring Boot (Kotlin) REST API | http://localhost:8080 (health: `/actuator/health`) |
+| `db` | PostgreSQL 17, data kept in the `db-data` volume | internal only (not published to the host) |
+
+Compose starts `db` first, then `backend` once the database is healthy, then `frontend` once the backend is healthy. On first start the backend creates the schema and the test data below with Flyway.
+
+If port 8080 or 4200 is already used on your machine, set `BACKEND_PORT` or `FRONTEND_PORT` in `.env`.
+
+To start again from an empty database (deletes all data, then re-seeds the test accounts):
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+### Backend only, without Docker
+
+Requirements: JDK 25 and a PostgreSQL database (default: `jdbc:postgresql://localhost:5432/carhms`, user and password `carhms`; override with `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`).
+
+```bash
+cd hikingsystem
+./gradlew bootRun
+```
+
+### Tests
+
+```bash
+cd hikingsystem
+./gradlew test
+```
+
+This runs the Cucumber contracts (`src/test/resources/contracts`, which use the in-memory stubs and need no database) and the Spring tests, which use an in-memory H2 database with the same Flyway migrations.
+
+## Test accounts
+
+| Role | Email | Password | Notes |
+|---|---|---|---|
+| Administrator | `admin@carhms.example` | `Admin#2026` | No hiker profile |
+| Hiking organizer | `organizer@carhms.example` | `Organizer#2026` | Expert hiker, organizer level, leader certification valid 2026-01-01 to 2028-12-31 |
+| Hiker | `hiker@carhms.example` | `Hiker#2026` | Intermediate, active membership |
+| Hiker | `hiker2@carhms.example` | `Hiker#2026` | Beginner, active membership (useful for waitlist demos) |
+
+Passwords are stored as BCrypt hashes (`hikingsystem/src/main/resources/db/migration/common/V2__seed_test_accounts.sql`).
+
+## Invitation codes
+
+Each code can register one hiker. A code stays valid if the registration fails and is deactivated when a registration succeeds.
+
+| Code | State |
+|---|---|
+| `CAIRN-2026-0001` | Unused |
+| `CAIRN-2026-0002` | Unused |
+| `CAIRN-2026-0003` | Unused |
+| `CAIRN-2026-0004` | Unused |
+| `CAIRN-2026-0005` | Unused |
+| `SEED-HIKER` | Already used (to show the "invalid invitation code" path) |
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `hikingsystem/` | Backend (Kotlin, Spring Boot). `domain/` and `application/` from deliverables 1 and 2; `infrastructure/` holds persistence, events, web, security and external-service adapters |
+| `hikingsystem/src/main/resources/db/migration/` | Flyway migrations (`common/` for all databases, `postgresql/` for PostgreSQL-only constraints) |
+| `frontend/` | Angular application |
+| `docker/frontend/` | Frontend image (nginx configuration and Dockerfile) |
+| `docker-compose.yml` | Builds and runs the database, backend and frontend |
+| `docs/` | Deliverable documents |
