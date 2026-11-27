@@ -88,6 +88,19 @@ Each code can register one hiker. A code stays valid if the registration fails a
 | `CAIRN-2026-0005` | Unused |
 | `SEED-HIKER` | Already used (to show the "invalid invitation code" path) |
 
+## Sample trails
+
+Until the NCC trail data is imported, the database contains these sample trails (`V3__seed_sample_trails.sql`):
+
+| Trail | Difficulty | Notes |
+|---|---|---|
+| Pink Lake Trail | Beginner | Open year-round |
+| Lauriault Trail | Intermediate | Open year-round |
+| King Mountain Trail | Intermediate | Open year-round |
+| Wolf Trail | Expert | Open year-round |
+| Luskville Falls Trail | Expert | Open season 2027-05-01 to 2027-11-15 (shows the "outside open season" rule) |
+| Ski Trail 1 (skiing only) | Beginner | Hiking not permitted (shows the "invalid trail" rule) |
+
 ## Repository layout
 
 | Path | Content |

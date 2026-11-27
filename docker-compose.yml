@@ -20,6 +20,7 @@ services:
       DB_USERNAME: ${POSTGRES_USER:-carhms}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-carhms}
       CARHMS_TIME_ZONE: ${CARHMS_TIME_ZONE:-America/Toronto}
+      TZ: ${CARHMS_TIME_ZONE:-America/Toronto}
     depends_on:
       db:
         condition: service_healthy
