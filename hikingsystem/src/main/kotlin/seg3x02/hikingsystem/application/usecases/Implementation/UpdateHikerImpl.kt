@@ -16,7 +16,7 @@ class UpdateHikerImpl(
         return try {
             hikerFacade.updateHiker(hikerId,hikerInfo)
         }catch (e: Exception){
-            throw IllegalStateException("Hiker update failed: Facade returned null identifier")
+            throw IllegalStateException("Hiker update failed: ${e.message}", e)
         }
     }
 }

@@ -16,7 +16,7 @@ class RegisterHikerImpl(
         return try {
             hikerFacade.registerHiker(hikerInfo)
         }catch (e: Exception){
-            throw IllegalStateException("Hiker registration failed: Facade returned null identifier")
+            throw IllegalStateException("Hiker registration failed: ${e.message}", e)
         }
     }
 }

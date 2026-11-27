@@ -9,9 +9,9 @@ data class Trail(
     val difficulty: SkillLevel,
     val hikingPermitted: Boolean,
     val openSeasonStart: LocalDateTime?,
-    val openSeasonEnd: LocalDateTime?
+    val openSeasonEnd: LocalDateTime?,
+    val startingPoint: String? = null,
 ) {
-
     fun isEligible(startDateTime: LocalDateTime): Boolean {
         if (!hikingPermitted) {
             return false

@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carhms}
+      POSTGRES_USER: ${POSTGRES_USER:-carhms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-carhms}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./hikingsystem
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-carhms}
+      DB_USERNAME: ${POSTGRES_USER:-carhms}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-carhms}
+      CARHMS_TIME_ZONE: ${CARHMS_TIME_ZONE:-America/Toronto}
+      TZ: ${CARHMS_TIME_ZONE:-America/Toronto}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+
+volumes:
+  db-data:
