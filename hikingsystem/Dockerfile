@@ -16,7 +16,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /workspace/build/libs/hikingsystem-0.0.1-SNAPSHOT.jar app.jar
 USER carhms
-ENV TZ=UTC
+ENV TZ=America/Toronto
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --start-period=40s --retries=10 \
     CMD curl -fs http://localhost:8080/actuator/health || exit 1

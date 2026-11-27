@@ -141,6 +141,24 @@ class UseCasesEndToEndTest {
     }
 
     @Test
+    fun `seeded sample trails can be used to create hikes, and their rules are enforced`() {
+        val pinkLake = UUID.fromString("00000000-0000-0000-0000-00000000c001")
+        val luskvilleFalls = UUID.fromString("00000000-0000-0000-0000-00000000c005")
+        val skiOnly = UUID.fromString("00000000-0000-0000-0000-00000000c006")
+        val december = LocalDateTime.of(2026, 12, 20, 9, 0)
+
+        val hikeId = newHike(capacity = 8, trail = pinkLake)
+        assertEquals("Pink Lake Trail", browseHikes.browseHikes(BrowseHikesDto()).single { it.hikeId == hikeId }.trailName)
+
+        assertFailsWith<IllegalArgumentException> { newHike(capacity = 8, trail = skiOnly) }
+        if (december.isAfter(LocalDateTime.now(clock))) {
+            assertFailsWith<IllegalArgumentException> {
+                newHike(capacity = 8, trail = luskvilleFalls, startAt = december, deadline = december.minusDays(3))
+            }
+        }
+    }
+
+    @Test
     fun `sign up fills the hike, waitlists the next hiker and promotes them on cancellation`() {
         val hikeId = newHike(capacity = 1)
 
