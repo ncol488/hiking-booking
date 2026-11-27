@@ -38,6 +38,7 @@ import seg3x02.hikingsystem.domain.reporting.valueobjects.TrailUsageQuery
 import seg3x02.hikingsystem.domain.trailInformation.entities.Trail
 import seg3x02.hikingsystem.infrastructure.events.DomainEventJpaRepository
 import seg3x02.hikingsystem.infrastructure.persistence.trail.TrailRepositoryAdapter
+import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -67,6 +68,7 @@ class UseCasesEndToEndTest {
     @Autowired lateinit var invitationCodes: InvitationCodeRepository
     @Autowired lateinit var trails: TrailRepositoryAdapter
     @Autowired lateinit var events: DomainEventJpaRepository
+    @Autowired lateinit var clock: Clock
 
     private val organizerId = UUID.fromString("00000000-0000-0000-0000-00000000a002")
     private val hikerId = UUID.fromString("00000000-0000-0000-0000-00000000a003")
@@ -74,7 +76,7 @@ class UseCasesEndToEndTest {
 
     private val trailId = UUID.randomUUID()
     private val expertTrailId = UUID.randomUUID()
-    private val start = LocalDateTime.now().plusDays(10).withHour(9).withMinute(0).withSecond(0).withNano(0)
+    private val start by lazy { LocalDateTime.now(clock).plusDays(10).withHour(9).withMinute(0).withSecond(0).withNano(0) }
 
     @BeforeEach
     fun trails() {
@@ -116,8 +118,8 @@ class UseCasesEndToEndTest {
             hiker2Id,
             UpdateHikerDto(
                 email = "hiker2@carhms.example", membershipStatus = MembershipStatus.INACTIVE, organizerLevel = OrganizerLevel.ORGANIZER,
-                certificationNumber = "C-9", certificationIssueDate = LocalDate.now().minusDays(1),
-                certificationExpiryDate = LocalDate.now().plusYears(1),
+                certificationNumber = "C-9", certificationIssueDate = LocalDate.now(clock).minusDays(1),
+                certificationExpiryDate = LocalDate.now(clock).plusYears(1),
             ),
         )
         assertFalse(hikerFacade.isMembershipActive(hiker2Id))
@@ -166,11 +168,11 @@ class UseCasesEndToEndTest {
 
     @Test
     fun `close hike only after the deadline, then sign-ups and cancellations are refused`() {
-        val soon = LocalDateTime.now().plusDays(1)
+        val soon = LocalDateTime.now(clock).plusDays(1)
         val notYet = newHike(capacity = 3)
         assertTrue(closeHike.closeHike(CloseHikeDto(notYet))!!.contains("deadline"))
 
-        val hikeId = newHike(capacity = 3, startAt = soon, deadline = LocalDateTime.now().minusMinutes(1))
+        val hikeId = newHike(capacity = 3, startAt = soon, deadline = LocalDateTime.now(clock).minusMinutes(1))
         signUpForHike.signUpForHike(SignUpCreateDto(hikerId, hikeId))
         assertNull(closeHike.closeHike(CloseHikeDto(hikeId)))
         assertEquals(HikeStatus.CLOSED, hikeFacade.getHikeStatus(hikeId))
