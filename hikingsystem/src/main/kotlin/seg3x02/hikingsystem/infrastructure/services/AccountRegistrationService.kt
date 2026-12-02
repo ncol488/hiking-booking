@@ -7,13 +7,14 @@ import seg3x02.hikingsystem.domain.authentication.entities.AccountStatus
 import seg3x02.hikingsystem.domain.hikerManagement.entities.HikerId
 import seg3x02.hikingsystem.domain.authentication.entities.UserAccount
 import seg3x02.hikingsystem.domain.authentication.entities.UserRole
+import seg3x02.hikingsystem.domain.authentication.factories.UserAccountFactory
 import seg3x02.hikingsystem.domain.authentication.repositories.UserAccountRepository
-import java.util.UUID
 
 @Service
 class AccountRegistrationService (
     private val accountRepository: UserAccountRepository,
-    private val passwordEncoder: PasswordEncoder
+    private val passwordEncoder: PasswordEncoder,
+    private val userAccountFactory: UserAccountFactory
 
 ){
     
@@ -42,13 +43,12 @@ class AccountRegistrationService (
             "An account with this email already exists"
         }
         
-        val account = UserAccount(
-            id = UUID.randomUUID(),
+        val account = userAccountFactory.create(
             email = normalizedEmail,
             passwordHash = passwordEncoder.encode(rawPassword)!!,
             hikerId = hikerId,
+            status = AccountStatus.ACTIVE,
             roles = roles,
-            status = AccountStatus.ACTIVE
         )
         accountRepository.save(account)
         return account

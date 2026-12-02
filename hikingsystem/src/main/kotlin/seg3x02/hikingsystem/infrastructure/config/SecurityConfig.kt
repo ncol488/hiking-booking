@@ -27,7 +27,7 @@ class SecurityConfig(private val userDetailsService: UserDetailsServiceImpl) {
                     .requestMatchers(HttpMethod.GET, "/api/hikes").permitAll()              
                     .requestMatchers(HttpMethod.POST, "/api/hikers/register").permitAll()   
                     .requestMatchers(HttpMethod.POST, "/api/hikes").hasRole("HIKING_ORGANIZER")         
-                    .requestMatchers("/api/hikes/*/cancel").hasRole("HIKING_ORGANIZER")           
+                    .requestMatchers("/api/hikes/*/cancel").hasAnyRole("HIKING_ORGANIZER", "ADMINISTRATOR")           
                     .requestMatchers("/api/hikes/*/sign-ups/**").hasAnyRole("HIKER", "HIKING_ORGANIZER") 
                     .requestMatchers("/api/reports/**").hasRole("ADMINISTRATOR")
                     .requestMatchers("/api/admin/**").hasRole("ADMINISTRATOR")
