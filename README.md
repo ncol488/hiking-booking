@@ -55,6 +55,18 @@ cd hikingsystem
 ./gradlew bootRun
 ```
 
+### Frontend in development mode
+
+Requirements: Node 22 or 24 (the Angular CLI does not support odd-numbered versions such as 23), and the backend running on port 8080.
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+The app runs at http://localhost:4200 and reloads on changes. Requests to `/api/*` are forwarded to http://localhost:8080 (see `frontend/proxy.conf.json`), the same way nginx does in Docker, so the frontend always calls relative `/api/...` URLs.
+
 ### Tests
 
 ```bash
@@ -63,6 +75,13 @@ cd hikingsystem
 ```
 
 This runs the Cucumber contracts (`src/test/resources/contracts`, which use the in-memory stubs and need no database) and the Spring tests, which use an in-memory H2 database with the same Flyway migrations.
+
+Frontend unit tests:
+
+```bash
+cd frontend
+npm test
+```
 
 ## Test accounts
 
