@@ -6,11 +6,13 @@
 
 **Project:** Cairn Hiking Event Management System (CAR-HMS)
 
+**Date:** December 6, 2026
+
 **Course:** SEG 3102, Fall 2026
 
-**Deliverable:** 3 — Infrastructure and complete system
+**Professor** Boqi Chen
 
-**Date:** December 6, 2026
+**Deliverable:** 3 — Infrastructure and complete system
 
 | Name               | GitHub username | Student number |
 | ------------------ | --------------- | -------------: |
@@ -82,6 +84,7 @@ The authenticated user endpoint returns only the information needed by the front
 #### Sign Out
 
 #### Create Hike
+![Create_Hike_Storyboard.png](images/Create_Hike_Storyboard.png)
 
 #### Sign Up for Hike
 
