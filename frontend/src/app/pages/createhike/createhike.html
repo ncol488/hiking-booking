@@ -1,1 +1,33 @@
-<p>create-hike works!</p>
+<h1>Create Hike</h1>
+
+<form (ngSubmit)="createHike()" #form="ngForm">
+  @if (message) {
+  <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <label for="title">Title:</label>
+  <input id="title" name="title" type="text" [(ngModel)]="title" required />
+
+  <label for="description">Description:</label>
+  <input id="description" name="description" type="text" [(ngModel)]="description" required />
+
+  <label for="trail">Trail:</label>
+  <input id="trail" name="trail" type="text" [(ngModel)]="trail" required />
+
+  <label for="startDateTime">Start Date & Time:</label>
+  <input id="startDateTime" name="startDateTime" type="datetime-local" [(ngModel)]="startDateTime" required />
+
+  <label for="duration">Duration (hours)</label>
+  <input id="duration" name="duration" type="number" min="0.5" step="0.5" [(ngModel)]="duration" required />
+
+  <label for="capacity">Capacity:</label>
+  <input id="capacity" name="capacity" type="number" [(ngModel)]="capacity" required />
+
+  <label for="registrationDeadline">Registration Deadline Date & Time:</label>
+  <input id="registrationDeadline" name="registrationDeadline" type="datetime-local" [(ngModel)]="registrationDeadline" required />
+
+  <button type="submit" [disabled]="form.invalid || loading">
+    {{ loading ? 'Creating Hike...' : 'Create Hike' }}
+  </button>
+
+</form>
