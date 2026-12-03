@@ -1,0 +1,42 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AuthenticationService } from "../../authentication-service";
+
+@Component({
+    selector: 'app-signin',
+    standalone: true,
+    imports: [FormsModule],
+    templateUrl: './signin.html',
+    styleUrl: './signin.css',
+})
+
+export class Signin {
+    private authenticationService = inject(AuthenticationService);
+
+    email = '';
+    password = '';
+    message = '';
+    loading = false;
+
+    signIn(): void {
+        this.message = '';
+        if (!this.email.trim() || !this.password) {
+            this.message = 'Please enter your email and password.';
+            return;
+        }
+
+        this.loading = true;
+
+        this.authenticationService.signIn(this.email, this.password).subscribe({
+            next: () => {
+                this.loading = false;
+                this.password = '';
+            },
+            error: () => {
+                this.loading = false;
+                this.message = 'Invalid email or password.';
+            },
+        });
+    }
+
+}
