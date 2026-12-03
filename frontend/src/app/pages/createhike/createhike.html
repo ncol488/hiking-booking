@@ -11,8 +11,15 @@
   <label for="description">Description:</label>
   <input id="description" name="description" type="text" [(ngModel)]="description" required />
 
-  <label for="trail">Trail:</label>
-  <input id="trail" name="trail" type="text" [(ngModel)]="trail" required />
+  <label for="trailId">Trail:</label>
+  <select id="trailId" name="trailId" [(ngModel)]="trailId" required>
+    <option value="" disabled selected>Select a trail...</option>
+    @for (trail of trails; track trail.id) {
+    <option [value]="trail.id">
+      {{ trail.name }} ({{ trail.difficulty }})
+    </option>
+    }
+  </select>
 
   <label for="startDateTime">Start Date & Time:</label>
   <input id="startDateTime" name="startDateTime" type="datetime-local" [(ngModel)]="startDateTime" required />
