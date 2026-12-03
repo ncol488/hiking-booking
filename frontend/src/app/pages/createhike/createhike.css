@@ -5,7 +5,7 @@ form {
     max-width: 350px;
 }
 
-input {
+input, select {
     padding: 8px;
 }
 
