@@ -1,10 +1,18 @@
+
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthService } from './auth-service';
+import { AuthenticationService } from '../authentication-service';
 
-/** Adds the HTTP Basic header to every /api call when the user is signed in. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const header = inject(AuthService).authorizationHeader();
-  if (!header || !req.url.startsWith('/api')) return next(req);
-  return next(req.clone({ setHeaders: { Authorization: header } }));
+  const auth = inject(AuthenticationService);
+  const authHeader = auth.getAuthorizationHeaders().get('Authorization');
+
+  // Attach Basic auth header to internal API requests if signed in and not already set
+  if (authHeader && req.url.startsWith('/api') && !req.headers.has('Authorization')) {
+    req = req.clone({
+      setHeaders: { Authorization: authHeader },
+    });
+  }
+
+  return next(req);
 };

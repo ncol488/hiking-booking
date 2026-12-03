@@ -39,7 +39,7 @@
 
     <div class="d-flex flex-wrap align-items-center gap-2">
       @if (auth.isSignedIn()) {
-        <span class="text-white-50 small fw-medium me-1">{{ auth.user()?.email }}</span>
+        <span class="text-white-50 small fw-medium me-1">{{ auth.getUser()?.email }}</span>
         <button
           type="button"
           (click)="signOut()"
@@ -56,7 +56,7 @@
           Create Account
         </a>
         <a
-          routerLink="/sign-in"
+          routerLink="/signin"
           routerLinkActive="active"
           class="btn btn-light text-success rounded-pill px-3 fw-semibold"
         >

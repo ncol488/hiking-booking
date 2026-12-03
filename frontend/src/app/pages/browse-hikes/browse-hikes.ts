@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HikeApiService } from '../../api/hike-api-service';
-import { AuthService } from '../../core/auth-service';
+import { AuthenticationService } from '../../authentication-service';
 import { BrowseHikeResult, SKILL_LABELS, SkillLevel } from '../../models/hike';
 
 @Component({
@@ -13,7 +13,7 @@ import { BrowseHikeResult, SKILL_LABELS, SkillLevel } from '../../models/hike';
 })
 export class BrowseHikes implements OnInit {
   private readonly hikeApi = inject(HikeApiService);
-  protected readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthenticationService);
 
   protected readonly difficulties = Object.entries(SKILL_LABELS) as [SkillLevel, string][];
   protected readonly labels = SKILL_LABELS;
@@ -52,12 +52,12 @@ export class BrowseHikes implements OnInit {
     this.search();
   }
 
-  /** LocalDateTime has no zone, so the browser parses it as local time (what we want). */
+ 
   protected startOf(hike: BrowseHikeResult): Date {
     return new Date(hike.startDateTime);
   }
 
-  /** java.time.Duration arrives as ISO-8601, e.g. "PT3H30M". */
+  
   protected durationLabel(iso: string): string {
     const m = /^PT(?:(\d+)H)?(?:(\d+)M)?/.exec(iso);
     if (!m) return iso;

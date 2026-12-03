@@ -37,11 +37,35 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 
 ## Assumptions
 
+Authentication and authorization: Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
+
 ## Architecture Justification
 
 ### Authentication and Authorization
+Users sign in using their registered email address and password. The system uses Spring Security's HTTP Basic authentication to verify credentials. The `UserDetailsServiceImpl.kt` file retrieves the user's account from the database and provides the information needed to authenticate them. Passwords are hashed before being saved to the database using `BCryptPasswordEncoder` configured in the security implementation. When a user signs in, the submitted password is checked against the stored hash. 
+
+Only active accounts are permitted to authenticate. Accounts with a suspended or inactive status cannot sign in, even if the correct email address and password are provided. The backend uses stateless authentication and does not maintain server-side login sessions. Each authenticated request must include valid HTTP Basic credentials. 
+
+Spring Security applies authentication and role-based authorization to API endpoints according to the responsibilities of each user. Each account must have at least one assigned role: HIKER, HIKING_ORGANIZER, ADMINISTRATOR. Hiker registration also requires a valid invitation code. This helps control access to account creation and prevents users without an invitation from registering for the system. 
+
+The main access permissions are the following:
+
+| Functionality | Access permissions |
+|---|---|
+| Browse available hikes | Public |
+| Register a hiker | Public, with valid invitation code |
+| Access hiker functionality, including hike sign-ups | HIKER |
+| Create and manage hikes | HIKING_ORGANIZER |
+| Cancel hikes | HIKING_ORGANIZER or ADMINISTRATOR |
+| Manage administrative functions and access trail usage reports | ADMINISTRATOR |
 
 ### Confidentiality of Hiker Information
+
+CAR-HMS protects hiker information through authentication, password hashing, and role-based access control. Passwords are stored as BCrypt hashes instead of plain-text passwords to reduce the risk of actual passwords being exposed if the database is compromised. 
+
+Access to protected API endpoints is restricted through Spring Security. This prevents unauthenticated users from accessing information and functionality intended for registered users. Hikers can only access and update their own information, while sensitive details such as membership and certification information should be restricted to administrators.
+
+The authenticated user endpoint returns only the information needed by the frontend, such as the user's email, roles, and associated hiker ID. Password hashes are never included in responses sent to the frontend. Additionally, ownership and authorization checks are enforced in situations where a request concerns a specific hiker. For instance, a hiker should not be permitted to retrieve or modify another hiker's private profile information because they both have the HIKER role. 
 
 ### Unavailability of External Services
 

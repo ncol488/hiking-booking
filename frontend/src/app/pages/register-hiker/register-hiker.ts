@@ -5,7 +5,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { Router } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { HikerApiService } from '../../api/hiker-api-service';
-import { AuthService } from '../../core/auth-service';
+import { AuthenticationService } from '../../authentication-service';
 import { SKILL_LABELS, SkillLevel } from '../../models/hike';
 import { RegisterHikerRequest } from '../../models/hiker';
 
@@ -41,7 +41,7 @@ function registrationRules(form: AbstractControl): ValidationErrors | null {
 })
 export class RegisterHiker {
   private readonly hikerApi = inject(HikerApiService);
-  private readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthenticationService);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder).nonNullable;
 
