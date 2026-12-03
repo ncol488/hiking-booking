@@ -1,0 +1,68 @@
+<header class="navbar navbar-expand-lg bg-success border-bottom px-3 py-2 mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-white" routerLink="/">CAR-HMS</a>
+
+    <nav class="d-flex flex-wrap align-items-center gap-4 me-auto ms-3">
+      <a
+        routerLink="/"
+        routerLinkActive="text-decoration-underline"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-link text-white fw-bold px-0"
+      >
+        Home
+      </a>
+      <a
+        routerLink="/hikes"
+        routerLinkActive="text-decoration-underline"
+        class="nav-link text-white fw-bold px-0"
+      >
+        Browse Hikes
+      </a>
+
+      @if (auth.isSignedIn()) {
+        <a
+          routerLink="/my-sign-ups"
+          routerLinkActive="text-decoration-underline"
+          class="nav-link text-white fw-bold px-0"
+        >
+          My Sign-ups
+        </a>
+        <a
+          routerLink="/profile"
+          routerLinkActive="text-decoration-underline"
+          class="nav-link text-white fw-bold px-0"
+        >
+          My Profile
+        </a>
+      }
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      @if (auth.isSignedIn()) {
+        <span class="text-white-50 small fw-medium me-1">{{ auth.user()?.email }}</span>
+        <button
+          type="button"
+          (click)="signOut()"
+          class="btn btn-outline-light rounded-pill px-3 fw-semibold"
+        >
+          Sign Out
+        </button>
+      } @else {
+        <a
+          routerLink="/register"
+          routerLinkActive="active"
+          class="btn btn-outline-light rounded-pill px-3 fw-semibold"
+        >
+          Create Account
+        </a>
+        <a
+          routerLink="/sign-in"
+          routerLinkActive="active"
+          class="btn btn-light text-success rounded-pill px-3 fw-semibold"
+        >
+          Sign In
+        </a>
+      }
+    </div>
+  </div>
+</header>

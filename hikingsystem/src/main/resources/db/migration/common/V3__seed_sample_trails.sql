@@ -14,3 +14,4 @@ VALUES
      'Luskville Falls picnic area parking lot, Chemin Hôtte'),
     ('00000000-0000-0000-0000-00000000c006', 'Ski Trail 1 (skiing only)', 'BEGINNER', FALSE, NULL, NULL,
      'Visitor Centre, Chelsea');
+
