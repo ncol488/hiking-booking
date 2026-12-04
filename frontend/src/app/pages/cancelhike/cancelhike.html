@@ -1,0 +1,24 @@
+<h1>Cancel Hike</h1>
+
+<form (ngSubmit)="cancelHike()" #form="ngForm">
+  @if (message) {
+  <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <label for="hikeId">Select Hike to Cancel:</label>
+  <select id="hikeId" name="hikeId" [(ngModel)]="hikeId" required>
+    <option value="" disabled selected>Select a hike...</option>
+    @for (hike of hikes; track hike.id) {
+    <option [value]="hike.id">
+      {{ hike.title }}
+    </option>
+    }
+  </select>
+
+  <label for="reason">Reason for Canceling:</label>
+  <input id="reason" name="reason" type="text" [(ngModel)]="reason" required />
+
+  <button type="submit" [disabled]="form.invalid || loading">
+    {{ loading ? 'Canceling Hike...' : 'Cancel Hike' }}
+  </button>
+</form>
