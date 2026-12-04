@@ -6,19 +6,20 @@ import seg3x02.hikingsystem.application.dtos.queries.SendHikeReminderCommand
 import seg3x02.hikingsystem.application.usecases.SendHikeReminder
 import seg3x02.hikingsystem.domain.hikeManagement.entities.HikeStatus
 import seg3x02.hikingsystem.domain.hikeManagement.repositories.HikeRepository
+import java.time.Clock
 import java.time.LocalDate
-import java.time.LocalDateTime
 
 @Component
 class SendHikeReminderScheduler(
     private val hikeRepository: HikeRepository,
-    private val sendHikeReminder: SendHikeReminder
+    private val sendHikeReminder: SendHikeReminder,
+    private val clock: Clock
 ) {
 
     @Scheduled(fixedDelay = 60_000)
     fun sendUpcomingHikeReminders() {
 
-        val tomorrow = LocalDate.now().plusDays(1)
+        val tomorrow = LocalDate.now(clock).plusDays(1)
 
         val from = tomorrow.atStartOfDay()
         val to = tomorrow.plusDays(1).atStartOfDay()
