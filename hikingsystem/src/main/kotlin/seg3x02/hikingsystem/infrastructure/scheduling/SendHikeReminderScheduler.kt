@@ -1,5 +1,6 @@
 package seg3x02.hikingsystem.infrastructure.scheduling
 
+import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import seg3x02.hikingsystem.application.dtos.queries.SendHikeReminderCommand
@@ -16,7 +17,12 @@ class SendHikeReminderScheduler(
     private val clock: Clock
 ) {
 
-    @Scheduled(fixedDelay = 60_000)
+    private val logger = LoggerFactory.getLogger(SendHikeReminderScheduler::class.java)
+
+    @Scheduled(
+        cron = "0 0 8 * * *",
+        zone = "America/Toronto"
+    )
     fun sendUpcomingHikeReminders() {
 
         val tomorrow = LocalDate.now(clock).plusDays(1)
@@ -26,17 +32,29 @@ class SendHikeReminderScheduler(
 
         val upcomingHikes =
             hikeRepository.findByStatusesAndStartBetween(
-                setOf(HikeStatus.OPEN, HikeStatus.FULL),
+                setOf(
+                    HikeStatus.OPEN,
+                    HikeStatus.FULL,
+                    HikeStatus.CLOSED
+                ),
                 from,
                 to
             )
 
         upcomingHikes.forEach { hike ->
-            sendHikeReminder.sendHikeReminder(
-                SendHikeReminderCommand(
-                    hikeId = hike.id
+            try {
+                sendHikeReminder.sendHikeReminder(
+                    SendHikeReminderCommand(
+                        hikeId = hike.id
+                    )
                 )
-            )
+            } catch (exception: Exception) {
+                logger.warn(
+                    "Unable to send reminder for hike {}: {}",
+                    hike.id,
+                    exception.message
+                )
+            }
         }
     }
 }
