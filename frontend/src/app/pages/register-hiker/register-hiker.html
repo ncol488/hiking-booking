@@ -1,0 +1,168 @@
+<div class="container py-4" style="max-width: 720px">
+  <h1 class="h3 mb-1">Register as a hiker</h1>
+  <p class="text-body-secondary mb-4">Club members only: you need the invitation code from the club administrators.</p>
+
+  @if (serverError()) {
+    <div class="alert alert-danger">{{ serverError() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <!-- Account -->
+    <fieldset class="mb-4">
+      <legend class="h5">Account</legend>
+      <div class="mb-3">
+        <label for="invitationCode" class="form-label">Invitation code</label>
+        <input id="invitationCode" class="form-control" formControlName="invitationCode"
+               [class.is-invalid]="invalid('invitationCode')" />
+        <div class="invalid-feedback">The invitation code is required.</div>
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email"
+               [class.is-invalid]="invalid('email')" />
+        <div class="invalid-feedback">Enter a valid email address.</div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="password" class="form-label">Password</label>
+          <input id="password" type="password" class="form-control" formControlName="password"
+                 autocomplete="new-password" [class.is-invalid]="invalid('password')" />
+          <div class="invalid-feedback">At least 8 characters.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="confirmPassword" class="form-label">Confirm password</label>
+          <input id="confirmPassword" type="password" class="form-control" formControlName="confirmPassword"
+                 autocomplete="new-password"
+                 [class.is-invalid]="invalid('confirmPassword') || (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched)" />
+          <div class="invalid-feedback">Passwords must match.</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Personal information -->
+    <fieldset class="mb-4">
+      <legend class="h5">Personal information</legend>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="name" class="form-label">Full name</label>
+          <input id="name" class="form-control" formControlName="name" autocomplete="name"
+                 [class.is-invalid]="invalid('name')" />
+          <div class="invalid-feedback">Your name is required.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="phone" class="form-label">Phone</label>
+          <input id="phone" type="tel" class="form-control" formControlName="phone" autocomplete="tel"
+                 [class.is-invalid]="invalid('phone')" />
+          <div class="invalid-feedback">Your phone number is required.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="dateOfBirth" class="form-label">Date of birth</label>
+          <input id="dateOfBirth" type="date" class="form-control" formControlName="dateOfBirth" [max]="today"
+                 [class.is-invalid]="invalid('dateOfBirth')" />
+          <div class="invalid-feedback">Your date of birth is required.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="skillLevel" class="form-label">Skill level</label>
+          <select id="skillLevel" class="form-select" formControlName="skillLevel"
+                  [class.is-invalid]="invalid('skillLevel')">
+            <option value="" disabled>Choose…</option>
+            @for (s of skillLevels; track s[0]) {
+              <option [value]="s[0]">{{ s[1] }}</option>
+            }
+          </select>
+          <div class="invalid-feedback">Choose your skill level.</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Address -->
+    <fieldset class="mb-4" formGroupName="address">
+      <legend class="h5">Home address</legend>
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="street" class="form-label">Street</label>
+          <input id="street" class="form-control" formControlName="street" autocomplete="address-line1"
+                 [class.is-invalid]="invalid('address.street')" />
+          <div class="invalid-feedback">Street is required.</div>
+        </div>
+        <div class="col-md-4">
+          <label for="unitNumber" class="form-label">Unit <span class="text-body-secondary">(optional)</span></label>
+          <input id="unitNumber" class="form-control" formControlName="unitNumber" autocomplete="address-line2" />
+        </div>
+        <div class="col-md-8">
+          <label for="city" class="form-label">City</label>
+          <input id="city" class="form-control" formControlName="city" autocomplete="address-level2"
+                 [class.is-invalid]="invalid('address.city')" />
+          <div class="invalid-feedback">City is required.</div>
+        </div>
+        <div class="col-md-4">
+          <label for="postalCode" class="form-label">Postal code</label>
+          <input id="postalCode" class="form-control" formControlName="postalCode" autocomplete="postal-code"
+                 [class.is-invalid]="invalid('address.postalCode')" />
+          <div class="invalid-feedback">Postal code is required.</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Emergency contact -->
+    <fieldset class="mb-4" formGroupName="emergencyContact">
+      <legend class="h5">Emergency contact</legend>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="ecName" class="form-label">Name</label>
+          <input id="ecName" class="form-control" formControlName="name"
+                 [class.is-invalid]="invalid('emergencyContact.name')" />
+          <div class="invalid-feedback">Contact name is required.</div>
+        </div>
+        <div class="col-md-6">
+          <label for="ecPhone" class="form-label">Phone</label>
+          <input id="ecPhone" type="tel" class="form-control" formControlName="phone"
+                 [class.is-invalid]="invalid('emergencyContact.phone')" />
+          <div class="invalid-feedback">Contact phone is required.</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- Waiver -->
+    <fieldset class="mb-4">
+      <legend class="h5">Liability waiver</legend>
+      <div class="border rounded p-3 mb-3 small bg-body-tertiary" style="max-height: 160px; overflow-y: auto">
+        <p class="mb-2">
+          Hiking involves risks, including uneven terrain, changing weather, wildlife and physical exertion.
+          I take part in Cairn Hiking Club hikes voluntarily and at my own risk.
+        </p>
+        <p class="mb-0">
+          I release the Cairn Hiking Club, its organizers, board and volunteers from liability for injury,
+          loss or damage arising from my participation, except where caused by gross negligence.
+        </p>
+      </div>
+
+      @if (minor()) {
+        <div class="mb-3">
+          <label for="guardianName" class="form-label">Legal guardian's full name</label>
+          <input id="guardianName" class="form-control" formControlName="guardianName"
+                 [class.is-invalid]="form.hasError('guardianRequired') && form.controls.guardianName.touched" />
+          <div class="form-text">Hikers under 18 need a legal guardian to accept the waiver.</div>
+          <div class="invalid-feedback">A guardian name is required for hikers under 18.</div>
+        </div>
+      }
+
+      <div class="form-check">
+        <input id="waiverAccepted" type="checkbox" class="form-check-input" formControlName="waiverAccepted"
+               [class.is-invalid]="invalid('waiverAccepted')" />
+        <label for="waiverAccepted" class="form-check-label">
+          @if (minor()) { I am the legal guardian and I accept the waiver } @else { I accept the waiver }
+        </label>
+        <div class="invalid-feedback">You must accept the waiver to register.</div>
+      </div>
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+      @if (submitting()) {
+        <span class="spinner-border spinner-border-sm me-1"></span> Creating account…
+      } @else {
+        Create account
+      }
+    </button>
+  </form>
+</div>

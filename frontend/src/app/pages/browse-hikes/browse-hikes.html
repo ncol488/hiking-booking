@@ -1,0 +1,87 @@
+<div class="container py-4">
+  <h1 class="h3 mb-3">Browse hikes</h1>
+
+  <!-- Search: trail name, date, difficulty -->
+  <form class="row g-2 align-items-end mb-4" [formGroup]="searchForm" (ngSubmit)="search()">
+    <div class="col-md-4">
+      <label for="trail" class="form-label">Trail name</label>
+      <input id="trail" class="form-control" formControlName="trail" placeholder="e.g. Gatineau Loop" />
+    </div>
+    <div class="col-md-3">
+      <label for="date" class="form-label">Date</label>
+      <input id="date" type="date" class="form-control" formControlName="date" />
+    </div>
+    <div class="col-md-3">
+      <label for="difficulty" class="form-label">Difficulty</label>
+      <select id="difficulty" class="form-select" formControlName="difficulty">
+        <option value="">Any</option>
+        @for (d of difficulties; track d[0]) {
+          <option [value]="d[0]">{{ d[1] }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary flex-fill">Search</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="clear()">Clear</button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+    </div>
+  } @else if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  } @else if (hikes().length === 0) {
+    <p class="text-body-secondary">No open hikes match your search.</p>
+  } @else {
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      @for (hike of hikes(); track hike.hikeId) {
+        <div class="col">
+          <div class="card h-100" [class.border-success]="hike.matchesSkillLevel">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h2 class="h5 card-title mb-0">{{ hike.title }}</h2>
+                <span class="badge" [class]="badgeClass(hike.difficulty)">{{ labels[hike.difficulty] }}</span>
+              </div>
+
+              <p class="card-subtitle text-body-secondary mb-2">{{ hike.trailName }}</p>
+              <p class="card-text small">{{ hike.description }}</p>
+
+              <ul class="list-unstyled small mb-0">
+                <li>{{ startOf(hike) | date: 'EEE MMM d, y · h:mm a' }}</li>
+                <li>{{ durationLabel(hike.duration) }}</li>
+                <li>Organizer: {{ hike.organizerName }}</li>
+                <li>Sign up by {{ hike.registrationDeadline | date: 'MMM d, h:mm a' }}</li>
+                <li>
+                  @if (hike.remainingSpots > 0) {
+                    {{ hike.remainingSpots }} {{ hike.remainingSpots === 1 ? 'spot' : 'spots' }} left
+                  } @else {
+                    <span class="text-danger">Full, waitlist open</span>
+                  }
+                </li>
+              </ul>
+
+              @if (hike.matchesSkillLevel) {
+                <span class="badge text-bg-success mt-2">Matches your level</span>
+              }
+            </div>
+
+            <div class="card-footer bg-transparent border-0 pb-3">
+              @if (!auth.isSignedIn()) {
+                <a class="btn btn-outline-primary btn-sm" routerLink="/signin">Sign in to sign up</a>
+              } @else if (hike.matchesSkillLevel === false) {
+                <button class="btn btn-secondary btn-sm" disabled>Above your level</button>
+              } @else {
+                <a class="btn btn-sm" [class]="hike.remainingSpots > 0 ? 'btn-primary' : 'btn-outline-primary'"
+                   [routerLink]="['/hikes', hike.hikeId, 'sign-up']">
+                  {{ hike.remainingSpots > 0 ? 'Sign up' : 'Join waitlist' }}
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
