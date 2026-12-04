@@ -24,11 +24,10 @@ class NccTrailImportService(
         try {
             val resource = ClassPathResource("ncc/trails.json")
 
-            val replicatedTrails =
-                jsonMapper.readValue(
-                    resource.inputStream,
-                    Array<NccTrailRecord>::class.java
-                )
+            val replicatedTrails = jsonMapper.readValue(
+                resource.inputStream,
+                Array<NccTrailRecord>::class.java
+            )
 
             val trails = replicatedTrails.map { record: NccTrailRecord ->
                 Trail(
@@ -48,6 +47,7 @@ class NccTrailImportService(
                 "Imported {} trails from replicated NCC data",
                 trails.size
             )
+
         } catch (exception: Exception) {
             logger.warn(
                 "Unable to import replicated NCC trail data: {}",
@@ -64,4 +64,3 @@ data class NccTrailRecord(
     val hikingPermitted: Boolean,
     val startingPoint: String?
 )
-}
