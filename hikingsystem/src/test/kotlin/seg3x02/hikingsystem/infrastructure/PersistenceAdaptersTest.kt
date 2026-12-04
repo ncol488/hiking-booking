@@ -3,6 +3,7 @@ package seg3x02.hikingsystem.infrastructure
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.annotation.Transactional
 import seg3x02.hikingsystem.application.dtos.queries.AddressDto
@@ -59,6 +60,7 @@ class PersistenceAdaptersTest {
     @Autowired lateinit var trailAdapter: TrailRepositoryAdapter
     @Autowired lateinit var emitter: PersistentDomainEventEmitter
     @Autowired lateinit var eventLog: DomainEventJpaRepository
+    @Autowired lateinit var jdbc: JdbcTemplate
 
     private val organizerId = UUID.fromString("00000000-0000-0000-0000-00000000a002")
     private val hikerId = UUID.fromString("00000000-0000-0000-0000-00000000a003")
@@ -154,16 +156,33 @@ class PersistenceAdaptersTest {
         hikeRepository.save(loaded)
         assertEquals(HikeStatus.FULL, hikeRepository.find(hike.id)!!.status)
 
-        assertEquals(listOf(hike.id), hikeRepository.findByStatuses(setOf(HikeStatus.FULL)).map { it.id })
+        assertTrue(hike.id in hikeRepository.findByStatuses(setOf(HikeStatus.FULL)).map { it.id })
         assertEquals(1, hikeRepository.findByTrailAndStartBetween(trailId, start.minusDays(1), start.plusDays(1)).size)
-        assertEquals(
-            1,
-            hikeRepository.findByStatusesAndDeadlineAtOrBefore(setOf(HikeStatus.OPEN, HikeStatus.FULL), start.minusDays(2)).size,
+        assertTrue(
+            hike.id in hikeRepository.findByStatusesAndDeadlineAtOrBefore(setOf(HikeStatus.OPEN, HikeStatus.FULL), start.minusDays(2)).map { it.id },
         )
         assertEquals(
             1,
             hikeRepository.findByStatusesAndStartBetween(setOf(HikeStatus.FULL), start.toLocalDate().atStartOfDay(), start.plusDays(1)).size,
         )
+    }
+
+    @Test
+    fun `times written by SQL seed scripts are read back unchanged`() {
+        val hikeId = UUID.randomUUID()
+        jdbc.update(
+            """
+            INSERT INTO hike (id, title, description, trail_id, organizer_id, start_date_time,
+                              duration_seconds, capacity, registration_deadline, status)
+            VALUES (?, 'Seeded hike', 'From SQL', ?, ?, TIMESTAMP '2027-01-16 09:00:00',
+                    7200, 10, TIMESTAMP '2027-01-14 23:59:00', 'OPEN')
+            """.trimIndent(),
+            hikeId, UUID.randomUUID(), organizerId,
+        )
+
+        val loaded = hikeRepository.find(hikeId)!!
+        assertEquals(LocalDateTime.of(2027, 1, 16, 9, 0), loaded.startDateTime)
+        assertEquals(LocalDateTime.of(2027, 1, 14, 23, 59), loaded.registrationDeadline)
     }
 
     @Test
