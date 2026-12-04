@@ -9,6 +9,7 @@ import seg3x02.hikingsystem.domain.hikerManagement.entities.SkillLevel
 import seg3x02.hikingsystem.domain.trailInformation.entities.Trail
 import seg3x02.hikingsystem.infrastructure.persistence.trail.TrailRepositoryAdapter
 import tools.jackson.databind.json.JsonMapper
+import java.time.LocalDateTime
 import java.util.UUID
 
 @Service
@@ -29,14 +30,14 @@ class NccTrailImportService(
                 Array<NccTrailRecord>::class.java
             )
 
-            val trails = replicatedTrails.map { record: NccTrailRecord ->
+            val trails = replicatedTrails.map { record ->
                 Trail(
                     id = UUID.fromString(record.id),
                     name = record.name,
                     difficulty = SkillLevel.valueOf(record.difficulty),
                     hikingPermitted = record.hikingPermitted,
-                    openSeasonStart = null,
-                    openSeasonEnd = null,
+                    openSeasonStart = record.openSeasonStart?.let(LocalDateTime::parse),
+                    openSeasonEnd = record.openSeasonEnd?.let(LocalDateTime::parse),
                     startingPoint = record.startingPoint
                 )
             }
@@ -47,7 +48,6 @@ class NccTrailImportService(
                 "Imported {} trails from replicated NCC data",
                 trails.size
             )
-
         } catch (exception: Exception) {
             logger.warn(
                 "Unable to import replicated NCC trail data: {}",
@@ -62,5 +62,7 @@ data class NccTrailRecord(
     val name: String,
     val difficulty: String,
     val hikingPermitted: Boolean,
+    val openSeasonStart: String?,
+    val openSeasonEnd: String?,
     val startingPoint: String?
 )
