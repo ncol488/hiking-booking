@@ -29,10 +29,10 @@ export class TrailUsageReport implements OnInit {
   private readonly apiUrl = '/api/reports/trail-usage';
 
   protected readonly trails = signal<TrailSummary[]>([]);
-  protected readonly report = signal<TrailUsageReportDto | null>(null);
+  protected  report = signal<TrailUsageReportDto | null>(null);
   protected readonly loading = signal(false);
   protected readonly loadingTrails = signal(false);
-  protected readonly message = signal('');
+  protected  message = signal('');
 
   protected readonly reportForm = inject(FormBuilder).nonNullable.group({
     trailId: ['', Validators.required],
@@ -92,7 +92,8 @@ export class TrailUsageReport implements OnInit {
         }
 
     resetReport(): void {
-        this.report = null;
-        this.message = '';
+        this.reportForm.reset();
+        this.report.set(null);
+        this.message.set('');
       }
   }

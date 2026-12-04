@@ -1,25 +1,27 @@
 <h1>Trail Usage Report</h1>
 
-@if (report) {
-<section class="report-results" >
+@if (report(); as r) {
+<section class="report-results">
   <h2>Report Summary</h2>
   <ul>
-    <li>Number of Hikes: {{report.totalHikes}}</li>
-    <li>Number of Participants: {{report.totalParticipants}}</li>
-    <li>Number of Cancelled Hikes: {{report.cancelledHikesCount}}</li>
+    <li>Number of Hikes: {{ r.totalHikes }}</li>
+    <li>Number of Participants: {{ r.totalParticipants }}</li>
+    <li>Number of Cancelled Hikes: {{ r.cancelledHikesCount }}</li>
   </ul>
+  <button type="button" (click)="resetReport()">New Report</button>
 </section>
-}
-@else{
-<form (ngSubmit)="createReport()" #form="ngForm">
-  @if (message) {
-  <p class="error" role="alert">{{ message }}</p>
+} @else {
+<form [formGroup]="reportForm" (ngSubmit)="createReport()">
+  @if (message()) {
+  <p class="error" role="alert">{{ message() }}</p>
   }
 
   <label for="trailId">Trail:</label>
-  <select id="trailId" name="trailId" [(ngModel)]="trailId" required>
-    <option value="" disabled selected>Select a trail...</option>
-    @for (trail of trails; track trail.id) {
+  <select id="trailId" formControlName="trailId">
+    <option value="" disabled>
+      {{ loadingTrails() ? 'Loading trails...' : 'Select a trail...' }}
+    </option>
+    @for (trail of trails(); track trail.id) {
     <option [value]="trail.id">
       {{ trail.name }} ({{ trail.difficulty }})
     </option>
@@ -27,16 +29,13 @@
   </select>
 
   <label for="startDate">Start Date</label>
-  <input id="startDate" name="startDateTime" type="date" [(ngModel)]="startDate" required />
+  <input id="startDate" type="date" formControlName="startDate" />
 
   <label for="endDate">End Date</label>
-  <input id="endDate" name="endDate" type="date" [(ngModel)]="endDate" required />
+  <input id="endDate" type="date" formControlName="endDate" />
 
-  <button type="submit" [disabled]="form.invalid || loading">
-    {{ loading ? 'Creating Report...' : 'Create Report' }}
+  <button type="submit" [disabled]="reportForm.invalid || loading()">
+    {{ loading() ? 'Creating Report...' : 'Create Report' }}
   </button>
-
 </form>
 }
-
-

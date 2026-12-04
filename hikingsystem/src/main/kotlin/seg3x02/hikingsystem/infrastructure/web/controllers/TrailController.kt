@@ -1,4 +1,4 @@
-package seg3x02.hikingsystem.infrastructure.web
+package seg3x02.hikingsystem.infrastructure.web.controllers
 
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -13,12 +13,12 @@ data class TrailSummaryResponse(
 )
 
 @RestController
-@RequestMapping("/api/trails")
 class TrailController(
     private val trailJpaRepository: TrailJpaRepository,
 ) {
 
-    @GetMapping
+    @GetMapping("/api/trails")
+
     fun getAllTrails(): ResponseEntity<List<TrailSummaryResponse>> {
         val trails = trailJpaRepository.findAll()
             .sortedBy { it.name }
