@@ -1,48 +1,41 @@
 package seg3x02.hikingsystem.infrastructure.services
 
+import org.slf4j.LoggerFactory
+import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import seg3x02.hikingsystem.application.services.WeatherForecast
 import seg3x02.hikingsystem.application.services.WeatherService
+import java.time.Duration
 import java.time.LocalDate
 
 @Service
 class OpenMeteoWeatherService : WeatherService {
 
-    private val restClient = RestClient.create()
+    private val logger = LoggerFactory.getLogger(OpenMeteoWeatherService::class.java)
+
+    private val requestFactory = SimpleClientHttpRequestFactory().apply {
+        setConnectTimeout(Duration.ofSeconds(5))
+        setReadTimeout(Duration.ofSeconds(5))
+    }
+
+    private val restClient = RestClient.builder()
+        .requestFactory(requestFactory)
+        .build()
 
     override fun getForecast(
         location: String,
         date: LocalDate
     ): WeatherForecast? {
         return try {
-            val geocodingResponse = restClient.get()
-                .uri { builder ->
-                    builder
-                        .scheme("https")
-                        .host("geocoding-api.open-meteo.com")
-                        .path("/v1/search")
-                        .queryParam("name", location)
-                        .queryParam("count", 1)
-                        .queryParam("format", "json")
-                        .build()
-                }
-                .retrieve()
-                .body(GeocodingResponse::class.java)
-
-            val place = geocodingResponse
-                ?.results
-                ?.firstOrNull()
-                ?: return null
-
             val weatherResponse = restClient.get()
                 .uri { builder ->
                     builder
                         .scheme("https")
                         .host("api.open-meteo.com")
                         .path("/v1/forecast")
-                        .queryParam("latitude", place.latitude)
-                        .queryParam("longitude", place.longitude)
+                        .queryParam("latitude", GATINEAU_PARK_LATITUDE)
+                        .queryParam("longitude", GATINEAU_PARK_LONGITUDE)
                         .queryParam("daily", "rain_sum,snowfall_sum")
                         .queryParam("start_date", date)
                         .queryParam("end_date", date)
@@ -70,19 +63,21 @@ class OpenMeteoWeatherService : WeatherService {
             )
 
         } catch (exception: Exception) {
+            logger.warn(
+                "Unable to retrieve weather forecast for {} on {}: {}",
+                location,
+                date,
+                exception.message
+            )
             null
         }
     }
+
+    companion object {
+        private const val GATINEAU_PARK_LATITUDE = 45.5850
+        private const val GATINEAU_PARK_LONGITUDE = -75.9100
+    }
 }
-
-data class GeocodingResponse(
-    val results: List<GeocodingResult>? = null
-)
-
-data class GeocodingResult(
-    val latitude: Double,
-    val longitude: Double
-)
 
 data class WeatherResponse(
     val daily: DailyWeather? = null
