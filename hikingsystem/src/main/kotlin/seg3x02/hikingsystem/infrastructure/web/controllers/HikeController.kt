@@ -1,8 +1,10 @@
 package seg3x02.hikingsystem.infrastructure.web.controllers
 
 import org.springframework.format.annotation.DateTimeFormat
+import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import seg3x02.hikingsystem.application.dtos.queries.BrowseHikeResultDto
@@ -10,6 +12,7 @@ import seg3x02.hikingsystem.application.dtos.queries.BrowseHikesDto
 import seg3x02.hikingsystem.application.usecases.BrowseHikes
 import seg3x02.hikingsystem.infrastructure.security.UserDetailsImpl
 import java.time.LocalDate
+import java.util.UUID
 
 @RestController
 class HikeController(
@@ -36,4 +39,5 @@ class HikeController(
                 hikerId = user?.hikerId,
             ),
         )
+        
 }

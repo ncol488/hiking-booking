@@ -3,6 +3,7 @@ import { Home } from './pages/home/home';
 import { AuthenticationService } from './authentication-service';
 import { inject } from '@angular/core';
 import { Signin } from './pages/signin/signin';
+import { visitorGuard } from './core/auth-guards';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'CAR-HMS' },
@@ -17,9 +18,21 @@ export const routes: Routes = [
   canActivate: [() => !inject(AuthenticationService).isSignedIn() || inject(Router).createUrlTree(['/hikes'])],
   title: 'Create Account — CAR-HMS',
 },
-{ path: 'signin', component: Signin, title: 'Sign In' },
-{ path: '**', redirectTo: '' },
-  // next: 'hikes/:id/sign-up', 'my-sign-ups', 'register', 'profile', 'admin/hikers/:id'
+{ path: 'signin',
+    canActivate: [visitorGuard],
+    loadComponent: () => import('./pages/signin/signin').then((m) => m.Signin),
+   title: 'Sign In' },
+
+
+{
+    path: 'register',
+    canActivate: [visitorGuard],
+    loadComponent: () => import('./pages/register-hiker/register-hiker').then((m) => m.RegisterHiker),
+  },
+
+
+
+  { path: '**', redirectTo: '' },
 ];
 
 
