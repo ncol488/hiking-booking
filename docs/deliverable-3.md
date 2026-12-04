@@ -68,6 +68,12 @@ Access to protected API endpoints is restricted through Spring Security. This pr
 The authenticated user endpoint returns only the information needed by the frontend, such as the user's email, roles, and associated hiker ID. Password hashes are never included in responses sent to the frontend. Additionally, ownership and authorization checks are enforced in situations where a request concerns a specific hiker. For instance, a hiker should not be permitted to retrieve or modify another hiker's private profile information because they both have the HIKER role. 
 
 ### Unavailability of External Services
+CAR-HMS depends on external services for weather information and email delivery. To prevent these services from becoming a single point of failure, the application accesses them through interfaces defined in the application layer. The infrastructure layer provides the concrete implementations, including the Open-Meteo weather adapter and the Spring email adapter. This keeps the application logic independent from a specific external provider and allows implementations to be replaced without changing the use cases.
+
+The weather service is designed to fail gracefully. If Open-Meteo cannot be reached, returns an error, or does not provide a valid forecast, the weather adapter returns null instead of allowing the failure to stop the reminder process. The Send Hike Reminder use case checks for this condition and continues generating and sending the hike reminder without a weather warning. Therefore, hikers can still receive the important hike information even when the weather provider is unavailable.
+
+This approach improves the availability of CAR-HMS because a temporary failure of the weather service does not prevent the rest of the system from operating. It also follows dependency inversion because the application layer depends on the WeatherService and EmailService interfaces rather than directly depending on Open-Meteo or Spring's email implementation.
+
 
 ### Concurrency and Deployment Architecture Style
 
