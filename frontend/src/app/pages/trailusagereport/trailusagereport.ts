@@ -1,6 +1,12 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {HttpClient, HttpParams} from '@angular/common/http';
+
+export interface TrailSummary {
+  id: string;
+  name: string;
+  difficulty: string;
+}
 
 export interface TrailUsageReportDto {
   trailId: string;
@@ -12,59 +18,77 @@ export interface TrailUsageReportDto {
 }
 
 @Component({
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule],
   selector: 'app-trailusagereport',
   styleUrl: './trailusagereport.css',
   templateUrl: './trailusagereport.html',
 })
-export class TrailUsageReport {
-  private http = inject(HttpClient);
-  private apiUrl = '/api/reports/trail-usage';
+export class TrailUsageReport implements OnInit {
+  private readonly http = inject(HttpClient);
+  private readonly trailsUrl = '/api/trails';
+  private readonly apiUrl = '/api/reports/trail-usage';
 
-  trailId = "";
-  message = "";
-  startDate = "";
-  endDate ="";
-  loading = false;
-  reportExists = false
-  report: TrailUsageReportDto | null = null;
+  protected readonly trails = signal<TrailSummary[]>([]);
+  protected readonly report = signal<TrailUsageReportDto | null>(null);
+  protected readonly loading = signal(false);
+  protected readonly loadingTrails = signal(false);
+  protected readonly message = signal('');
 
-    trails = [
-        { id: 'PASTE-PINK-LAKE-UUID', name: 'Pink Lake Trail', difficulty: 'Beginner' },
-        { id: 'PASTE-LAURIAULT-UUID', name: 'Lauriault Trail', difficulty: 'Intermediate' },
-        { id: 'PASTE-KING-MOUNTAIN-UUID', name: 'King Mountain Trail', difficulty: 'Intermediate' },
-        { id: 'PASTE-WOLF-TRAIL-UUID', name: 'Wolf Trail', difficulty: 'Expert' },
-        { id: 'PASTE-LUSKVILLE-FALLS-UUID', name: 'Luskville Falls Trail', difficulty: 'Expert' },
-        { id: 'PASTE-SKI-TRAIL-1-UUID', name: 'Ski Trail 1 (skiing only)', difficulty: 'Beginner' },
-    ];
+  protected readonly reportForm = inject(FormBuilder).nonNullable.group({
+    trailId: ['', Validators.required],
+    startDate: ['', Validators.required],
+    endDate: ['', Validators.required],
+  });
+
+ ngOnInit(): void {
+    this.loadTrails();
+  }
+
+  private loadTrails(): void {
+    this.loadingTrails.set(true);
+    this.http.get<TrailSummary[]>(this.trailsUrl).subscribe({
+      next: (data) => {
+        this.trails.set(data);
+        this.loadingTrails.set(false);
+      },
+      error: () => {
+        this.message.set('Failed to load trails.');
+        this.loadingTrails.set(false);
+      },
+    });
+  }
 
     createReport():void{
-      console.log("hi");
-      this.message = '';
-      if (this.startDate > this.endDate) {
-        this.message = 'The report start date must not be after its end date.';
+      this.message.set('');
+      this.report.set(null);
+      const { trailId, startDate, endDate } = this.reportForm.getRawValue();
+      if (!trailId || !startDate || !endDate) {
+        this.message.set('Please select a trail, start date, and end date.');
         return;
       }
 
-      this.loading = true;
+      if (startDate > endDate) {
+        this.message.set('The report start date must not be after its end date.');
+        return;
+      }
+
+      this.loading.set(true);
 
       const params = new HttpParams()
-      .set('trailId', this.trailId)
-      .set('startDate', this.startDate)
-      .set('endDate', this.endDate);
+      .set('trailId', trailId)
+      .set('startDate', startDate)
+      .set('endDate', endDate);
 
       this.http.get<TrailUsageReportDto>(this.apiUrl, { params }).subscribe({
         next: (data) => {
-          this.report = data;
-          this.loading = false;
-          this.reportExists = true;
+          this.report.set(data);
+          this.loading.set(false);
           },
-
         error: (err) => {
-          this.message = err.error?.message || 'Unable to generate the trail usage report.';
-          this.loading = false;
+          this.message.set(err.error?.message || 'Unable to generate the trail usage report.');
+          this.loading.set(false);
           },
-          });
+         });
         }
 
     resetReport(): void {

@@ -1,17 +1,4 @@
-<header class="app-header">
-  <a class="brand" routerLink="/">CAR-HMS</a>
-  <nav>
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-    @if (auth.isSignedIn()) { <span>{{ auth.getUser()?.email }} </span><button type="button" (click)="signOut()">Sign Out</button>}
-    @else { <a routerLink="/signin">Sign In</a> }
-    <a routerLink="/createhike">Create Hike</a>
-    <a routerLink="/cancelhike">Cancel Hike</a>
-    <a routerLink="/trailusagereport">Trail Usage Report</a>
-
-
-  </nav>
-</header>
-
+<app-header />
 <main class="app-main">
   <router-outlet />
 </main>
