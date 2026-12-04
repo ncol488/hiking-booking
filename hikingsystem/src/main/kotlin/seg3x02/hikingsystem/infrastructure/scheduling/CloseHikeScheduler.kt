@@ -6,17 +6,19 @@ import seg3x02.hikingsystem.application.dtos.queries.CloseHikeDto
 import seg3x02.hikingsystem.application.usecases.CloseHike
 import seg3x02.hikingsystem.domain.hikeManagement.entities.HikeStatus
 import seg3x02.hikingsystem.domain.hikeManagement.repositories.HikeRepository
+import java.time.Clock
 import java.time.LocalDateTime
 
 @Component
 class CloseHikeScheduler(
     private val hikeRepository: HikeRepository,
-    private val closeHike: CloseHike
+    private val closeHike: CloseHike,
+    private val clock: Clock
 ) {
 
     @Scheduled(fixedDelay = 60_000)
     fun closeExpiredHikes() {
-        val now = LocalDateTime.now()
+        val now = LocalDateTime.now(clock)
 
         val hikesToClose =
             hikeRepository.findByStatusesAndDeadlineAtOrBefore(
