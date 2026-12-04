@@ -1,18 +1,42 @@
-<h1>Sign In</h1>
+<div class="container py-4" style="max-width: 480px">
+<h1 class="h3 mb-1">Sign In</h1>
 
-<form (ngSubmit)="signIn()" #form="ngForm">
-    @if (message) {
-        <p class="error" role="alert">{{ message }}</p>
-    }
+<p class="text-body-secondary mb-4">Sign in to your Cairn Hiking Club account to join or manage hikes.</p>
 
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" [(ngModel)]="email" required autocomplete="username" />
+  @if (message) {
+    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  }
 
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" />
+  <form (ngSubmit)="signIn()" #form="ngForm" novalidate>
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <input id="email"name="email"type="email"class="form-control"[(ngModel)]="email"#emailCtrl="ngModel"required email
+        autocomplete="username"[class.is-invalid]="emailCtrl.invalid && emailCtrl.touched"
+      />
+      <div class="invalid-feedback">Enter a valid email address.</div>
+    </div>
 
-    <button type="submit" [disabled]="form.invalid || loading">
-        {{ loading ? 'Signing in...' : 'Sign In' }}
-    </button>
+    <div class="mb-4">
+      <label for="password" class="form-label">Password</label>
+      <input
+        id="password"name="password"type="password"class="form-control"[(ngModel)]="password" #passwordCtrl="ngModel"required
+        autocomplete="current-password"[class.is-invalid]="passwordCtrl.invalid && passwordCtrl.touched"
+      />
+      <div class="invalid-feedback">Password is required.</div>
+    </div>
 
-</form>
+    <div class="d-grid">
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || loading">
+        @if (loading) {
+          <span class="spinner-border spinner-border-sm me-1"></span> Signing in…
+        } @else {
+          Sign In
+        }
+      </button>
+    </div>
+  </form>
+
+  <p class="text-body-secondary small mt-4 mb-0">
+    Don't have an account yet? <a routerLink="/register">Register as a hiker</a>
+  </p>
+</div>
