@@ -29,3 +29,17 @@ export interface HikeSearch {
   date?: string;                 // "yyyy-MM-dd" from <input type="date">
   difficulty?: SkillLevel | '';
 }
+
+export interface CreateHikeRequest {
+  title: string;
+  description: string;
+  trailId: string;
+  startDateTime: string;         // "2026-12-20T09:00" from <input type="datetime-local">
+  durationHours: number;
+  registrationDeadline: string;  // same format as startDateTime
+  capacity: number;
+}
+
+export interface CreatedHike {
+  hikeId: string;
+}

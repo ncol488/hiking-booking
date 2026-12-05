@@ -1,12 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {HttpClient, HttpParams} from '@angular/common/http';
-
-export interface TrailSummary {
-  id: string;
-  name: string;
-  difficulty: string;
-}
+import { TrailSummary } from '../../models/trail';
+import { TrailApiService } from '../../api/trail-api-service';
 
 export interface TrailUsageReportDto {
   trailId: string;
@@ -25,8 +21,8 @@ export interface TrailUsageReportDto {
 })
 export class TrailUsageReport implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly trailsUrl = '/api/trails';
   private readonly apiUrl = '/api/reports/trail-usage';
+  private readonly trailApi = inject(TrailApiService);
 
   protected readonly trails = signal<TrailSummary[]>([]);
   protected  report = signal<TrailUsageReportDto | null>(null);
@@ -46,7 +42,7 @@ export class TrailUsageReport implements OnInit {
 
   private loadTrails(): void {
     this.loadingTrails.set(true);
-    this.http.get<TrailSummary[]>(this.trailsUrl).subscribe({
+    this.trailApi.list().subscribe({
       next: (data) => {
         this.trails.set(data);
         this.loadingTrails.set(false);
