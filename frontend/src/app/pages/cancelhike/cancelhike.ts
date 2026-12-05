@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HikeApiService } from '../../api/hike-api-service';
 import { BrowseHikeResult } from '../../models/hike';
+import { AuthenticationService } from '../../authentication-service';
 
 @Component({
   imports: [ReactiveFormsModule, DatePipe],
@@ -12,7 +13,9 @@ import { BrowseHikeResult } from '../../models/hike';
 })
 export class CancelHike implements OnInit {
   private readonly hikeApi = inject(HikeApiService);
+  private readonly auth = inject(AuthenticationService);
 
+  protected readonly allowed = this.auth.hasRole('HIKING_ORGANIZER') || this.auth.hasRole('ADMINISTRATOR');
   protected readonly hikes = signal<BrowseHikeResult[]>([]);
   protected readonly loading = signal(false);
   protected readonly loadingHikes = signal(false);
@@ -25,7 +28,9 @@ export class CancelHike implements OnInit {
   });
 
   ngOnInit():void{
+    if(this.allowed){
     this.loadHikes();
+    }
   }
 
   private loadHikes(): void {

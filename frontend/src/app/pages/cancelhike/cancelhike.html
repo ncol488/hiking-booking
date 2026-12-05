@@ -1,5 +1,5 @@
 <h1>Cancel Hike</h1>
-
+@if (allowed) {
 <form [formGroup]="cancelForm" (ngSubmit)="cancelHike()">
   @if (message()) {
   <p class="error" role="alert">{{ message() }}</p>
@@ -28,3 +28,6 @@
   </button>
 
 </form>
+} @else {
+<p class="error" role="alert">Only hiking organizers and administrators can cancel hikes. Please sign in with an organizer account.</p>
+}

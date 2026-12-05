@@ -1,5 +1,5 @@
 <h1>Create Hike</h1>
-
+@if (allowed) {
 <form  [formGroup]="hikeForm" (ngSubmit)="createHike()">
   @if (message()) {
   <p class="error" role="alert">{{ message() }}</p>
@@ -39,3 +39,6 @@
     {{ loading() ? 'Creating Hike...' : 'Create Hike' }}
   </button>
 </form>
+} @else {
+<p class="error" role="alert">Only hiking organizers can create hikes. Please sign in with an organizer account.</p>
+}

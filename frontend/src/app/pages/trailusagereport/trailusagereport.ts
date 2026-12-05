@@ -3,6 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import { TrailSummary } from '../../models/trail';
 import { TrailApiService } from '../../api/trail-api-service';
+import { AuthenticationService } from '../../authentication-service';
+
 
 export interface TrailUsageReportDto {
   trailId: string;
@@ -24,6 +26,7 @@ export class TrailUsageReport implements OnInit {
   private readonly apiUrl = '/api/reports/trail-usage';
   private readonly trailApi = inject(TrailApiService);
 
+  protected readonly allowed = inject(AuthenticationService).hasRole('ADMINISTRATOR');
   protected readonly trails = signal<TrailSummary[]>([]);
   protected  report = signal<TrailUsageReportDto | null>(null);
   protected readonly loading = signal(false);
@@ -37,7 +40,9 @@ export class TrailUsageReport implements OnInit {
   });
 
  ngOnInit(): void {
-    this.loadTrails();
+   if(this.allowed){
+     this.loadTrails();
+     }
   }
 
   private loadTrails(): void {
@@ -93,3 +98,4 @@ export class TrailUsageReport implements OnInit {
         this.message.set('');
       }
   }
+

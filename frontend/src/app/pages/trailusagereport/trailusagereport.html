@@ -1,6 +1,8 @@
 <h1>Trail Usage Report</h1>
-
-@if (report(); as r) {
+@if (!allowed) {
+<p class="error" role="alert">Only administrators can view trail usage reports. Please sign in with an administrator account.</p>
+}
+@else if (report(); as r) {
 <section class="report-results">
   <h2>Report Summary</h2>
   <ul>
@@ -39,3 +41,4 @@
   </button>
 </form>
 }
+

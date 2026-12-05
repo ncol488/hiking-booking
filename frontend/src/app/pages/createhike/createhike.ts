@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { TrailSummary } from '../../models/trail';
 import { TrailApiService } from '../../api/trail-api-service';
 import { HikeApiService } from '../../api/hike-api-service';
+import { AuthenticationService } from '../../authentication-service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -15,6 +16,7 @@ export class CreateHike implements OnInit {
   private readonly trailApi = inject(TrailApiService);
   private readonly hikeApi = inject(HikeApiService);
   private readonly router = inject(Router);
+  protected readonly allowed = inject(AuthenticationService).hasRole('HIKING_ORGANIZER');
 
   protected readonly trails = signal<TrailSummary[]>([]);
   protected readonly loading = signal(false);
@@ -32,7 +34,7 @@ export class CreateHike implements OnInit {
   });
 
   ngOnInit(): void {
-    this.loadTrails();
+    if(this.allowed) {this.loadTrails();}
   }
 
   private loadTrails(): void {
@@ -71,4 +73,3 @@ export class CreateHike implements OnInit {
         });
       }
     }
-
