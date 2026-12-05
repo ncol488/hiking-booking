@@ -39,7 +39,10 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 
 ## Assumptions
 
-Authentication and authorization: Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
+**Authentication and authorization:** Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
+**Trail Usage Report:** only confirmed sign-ups count as participants. Both dates in the range are included. A trail with no hikes returns zeros. 
+**Create Hike:** the organizer is always the signed-in user and the duration is entered in hours (in half-hour steps)
+**Cancel Hike:** the page lists the same hikes as Browse Hikes. An organizer can cancel only their own hikes. Cancelling an already-cancelled or started hike is rejected
 
 ## Architecture Justification
 
