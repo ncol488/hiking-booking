@@ -6,6 +6,7 @@ import { CancelHike } from './pages/cancelhike/cancelhike';
 import { TrailUsageReport} from './pages/trailusagereport/trailusagereport';
 import { AuthenticationService } from './authentication-service';
 import { inject } from '@angular/core';
+import { AdminTools } from './pages/admintools/admintools';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'CAR-HMS' },
@@ -24,5 +25,6 @@ export const routes: Routes = [
   {path : 'createhike', component: CreateHike, title: 'Create Hike'},
   {path : 'cancelhike', component: CancelHike, title: 'Cancel Hike'},
   {path: 'trailusagereport', component: TrailUsageReport, title: 'Trail Usage Report'},
+  { path: 'admin', component: AdminTools, title: 'Admin Tools' },
   { path: '**', redirectTo: '' },
 ];
