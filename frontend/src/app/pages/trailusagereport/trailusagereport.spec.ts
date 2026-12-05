@@ -1,16 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Trailusagereport } from './trailusagereport';
+import { TrailUsageReport } from './trailusagereport';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-describe('Trailusagereport', () => {
-  let component: Trailusagereport;
-  let fixture: ComponentFixture<Trailusagereport>;
+describe('TrailUsageReport', () => {
+  let component: TrailUsageReport;
+  let fixture: ComponentFixture<TrailUsageReport>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Trailusagereport],
+      imports: [TrailUsageReport],
+      providers:[provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Trailusagereport);
+    fixture = TestBed.createComponent(TrailUsageReport);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

@@ -1,16 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Cancelhike } from './cancelhike';
+import { CancelHike } from './cancelhike';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
-describe('Cancelhike', () => {
-  let component: Cancelhike;
-  let fixture: ComponentFixture<Cancelhike>;
+describe('CancelHike', () => {
+  let component: CancelHike;
+  let fixture: ComponentFixture<CancelHike>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Cancelhike],
+      imports: [CancelHike],
+      providers:[provideHttpClient(), provideHttpClientTesting()],
+
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Cancelhike);
+    fixture = TestBed.createComponent(CancelHike);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
