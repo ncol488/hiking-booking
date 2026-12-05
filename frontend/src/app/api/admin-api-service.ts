@@ -11,10 +11,10 @@ export class AdminApiService{
   private readonly baseUrl = '/api/admin/triggers';
 
   closeHikes(): Observable<TriggerResponse>{
-    return this.http.post<TriggerResponse>('${this.baseUrl}/close-hikes', null);
+    return this.http.post<TriggerResponse>(`${this.baseUrl}/close-hikes`, null);
     }
 
   sendReminders(): Observable<TriggerResponse>{
-    return this.http.post<TriggerResponse>('${this.baseUrl}/hike-reminders', null);
+    return this.http.post<TriggerResponse>(`${this.baseUrl}/hike-reminders`, null);
     }
  }
