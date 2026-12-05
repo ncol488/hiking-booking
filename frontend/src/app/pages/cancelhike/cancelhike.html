@@ -1,24 +1,30 @@
 <h1>Cancel Hike</h1>
 
-<form (ngSubmit)="cancelHike()" #form="ngForm">
-  @if (message) {
-  <p class="error" role="alert">{{ message }}</p>
+<form [formGroup]="cancelForm" (ngSubmit)="cancelHike()">
+  @if (message()) {
+  <p class="error" role="alert">{{ message() }}</p>
+  }
+  @if (success()) {
+  <p class="success" role="status">{{ success() }}</p>
   }
 
   <label for="hikeId">Select Hike to Cancel:</label>
-  <select id="hikeId" name="hikeId" [(ngModel)]="hikeId" required>
-    <option value="" disabled selected>Select a hike...</option>
-    @for (hike of hikes; track hike.id) {
-    <option [value]="hike.id">
-      {{ hike.title }}
+  <select id="hikeId" formControlName="hikeId">
+    <option value="" disabled>
+      {{ loadingHikes() ? 'Loading hikes...' : 'Select a hike...' }}
+    </option>
+    @for (hike of hikes(); track hike.hikeId) {
+    <option [value]="hike.hikeId">
+      {{ hike.title }} ({{ hike.startDateTime | date: 'mediumDate' }}, {{ hike.organizerName }})
     </option>
     }
   </select>
 
-  <label for="reason">Reason for Canceling:</label>
-  <input id="reason" name="reason" type="text" [(ngModel)]="reason" required />
+  <label for="reason">Reason for Cancelling:</label>
+  <input id="reason" type="text" formControlName="reason" />
 
-  <button type="submit" [disabled]="form.invalid || loading">
-    {{ loading ? 'Canceling Hike...' : 'Cancel Hike' }}
+  <button type="submit" [disabled]="cancelForm.invalid || loading()">
+    {{ loading() ? 'Cancelling Hike...' : 'Cancel Hike' }}
   </button>
+
 </form>

@@ -23,4 +23,8 @@ export class HikeApiService {
     return this.http.post<CreatedHike>(this.baseUrl, request);
   }
 
+  cancel(hikeId: string, reason: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${hikeId}/cancel`, { reason });
+  }
+
 }
