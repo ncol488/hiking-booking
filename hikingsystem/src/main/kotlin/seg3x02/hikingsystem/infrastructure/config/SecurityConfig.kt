@@ -25,7 +25,8 @@ class SecurityConfig(private val userDetailsService: UserDetailsServiceImpl) {
             .authorizeHttpRequests { auth ->
                 auth
                     
-                    .requestMatchers(HttpMethod.GET, "/api/hikes").permitAll()              
+                    .requestMatchers(HttpMethod.GET, "/api/hikes").permitAll()   
+                    .requestMatchers(HttpMethod.GET, "/api/trails").permitAll()           
                     .requestMatchers(HttpMethod.POST, "/api/hikers/register").permitAll() 
 
                     .requestMatchers("/api/auth/me").authenticated()
