@@ -14,8 +14,7 @@ import { RouterLink } from '@angular/router';
 
 export class Signin {
     private authenticationService = inject(AuthenticationService);
-     private readonly router = inject(Router);
-     private readonly route = inject(ActivatedRoute);
+     
 
     email = '';
     password = '';
@@ -36,8 +35,6 @@ export class Signin {
         this.loading = false;
         this.password = '';
        
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-        this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/hikes');
       },
       error: (err: HttpErrorResponse) => {
         this.loading = false;
