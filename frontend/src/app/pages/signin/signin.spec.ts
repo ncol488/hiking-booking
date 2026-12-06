@@ -3,6 +3,7 @@ import { Signin } from './signin';
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { provideRouter } from '@angular/router';
 
 describe('Signin', () => {
     let component: Signin;
@@ -12,7 +13,7 @@ describe('Signin', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [FormsModule, ReactiveFormsModule, Signin],
-            providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting()]
+            providers: [provideHttpClient(withInterceptorsFromDi()), provideHttpClientTesting(),provideRouter([]),]
         }).compileComponents();
         httpTestingController = TestBed.inject(HttpTestingController);
     });
