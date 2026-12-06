@@ -1,0 +1,44 @@
+<h1>Create Hike</h1>
+@if (allowed) {
+<form  [formGroup]="hikeForm" (ngSubmit)="createHike()">
+  @if (message()) {
+  <p class="error" role="alert">{{ message() }}</p>
+  }
+
+  <label for="title">Title:</label>
+  <input id="title" name="title" type="text" formControlName="title" required />
+
+  <label for="description">Description:</label>
+  <input id="description" name="description" type="text" formControlName="description" required />
+
+  <label for="trailId">Trail:</label>
+  <select id="trailId" formControlName="trailId">
+    <option value="" disabled>
+      {{ loadingTrails() ? 'Loading trails...' : 'Select a trail...' }}
+    </option>
+    @for (trail of trails(); track trail.id) {
+    <option [value]="trail.id">
+      {{ trail.name }} ({{ trail.difficulty }})
+    </option>
+    }
+  </select>
+
+  <label for="startDateTime">Start Date & Time:</label>
+  <input id="startDateTime" name="startDateTime" type="datetime-local" formControlName="startDateTime" required />
+
+  <label for="durationHours">Duration (hours)</label>
+  <input id="durationHours" name="durationHours" type="number" min="0.5" step="0.5" formControlName="durationHours" required />
+
+  <label for="capacity">Capacity:</label>
+  <input id="capacity" name="capacity" type="number" formControlName="capacity" required />
+
+  <label for="registrationDeadline">Registration Deadline Date & Time:</label>
+  <input id="registrationDeadline" name="registrationDeadline" type="datetime-local" formControlName="registrationDeadline" required />
+
+  <button type="submit" [disabled]="hikeForm.invalid || loading()">
+    {{ loading() ? 'Creating Hike...' : 'Create Hike' }}
+  </button>
+</form>
+} @else {
+<p class="error" role="alert">Only hiking organizers can create hikes. Please sign in with an organizer account.</p>
+}

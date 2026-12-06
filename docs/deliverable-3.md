@@ -6,11 +6,13 @@
 
 **Project:** Cairn Hiking Event Management System (CAR-HMS)
 
+**Date:** December 6, 2026
+
 **Course:** SEG 3102, Fall 2026
 
-**Deliverable:** 3 — Infrastructure and complete system
+**Professor** Boqi Chen
 
-**Date:** December 6, 2026
+**Deliverable:** 3 — Infrastructure and complete system
 
 | Name               | GitHub username | Student number |
 | ------------------ | --------------- | -------------: |
@@ -37,7 +39,10 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 
 ## Assumptions
 
-Authentication and authorization: Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
+**Authentication and authorization:** Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
+**Trail Usage Report:** only confirmed sign-ups count as participants. Both dates in the range are included. A trail with no hikes returns zeros. 
+**Create Hike:** the organizer is always the signed-in user and the duration is entered in hours (in half-hour steps)
+**Cancel Hike:** the page lists the same hikes as Browse Hikes. An organizer can cancel only their own hikes. Cancelling an already-cancelled or started hike is rejected
 
 ## Architecture Justification
 
@@ -92,6 +97,7 @@ These mechanisms improve system availability by allowing the core application to
 #### Sign Out
 
 #### Create Hike
+![Create_Hike_Storyboard.png](images/Create_Hike_Storyboard.png)
 
 #### Sign Up for Hike
 

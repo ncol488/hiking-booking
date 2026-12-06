@@ -24,13 +24,15 @@ class SecurityConfig(private val userDetailsService: UserDetailsServiceImpl) {
             .sessionManagement { session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests { auth ->
                 auth
-                    .requestMatchers(HttpMethod.GET, "/api/hikes").permitAll()              
+                    .requestMatchers(HttpMethod.GET, "/api/hikes").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/trails").permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/hikers/register").permitAll()   
                     .requestMatchers(HttpMethod.POST, "/api/hikes").hasRole("HIKING_ORGANIZER")         
                     .requestMatchers("/api/hikes/*/cancel").hasAnyRole("HIKING_ORGANIZER", "ADMINISTRATOR")           
                     .requestMatchers("/api/hikes/*/sign-ups/**").hasAnyRole("HIKER", "HIKING_ORGANIZER") 
                     .requestMatchers("/api/reports/**").hasRole("ADMINISTRATOR")
                     .requestMatchers("/api/admin/**").hasRole("ADMINISTRATOR")
+
                     .anyRequest().authenticated()
             }
             .httpBasic { basic -> basic.authenticationEntryPoint(unauthorized) }
