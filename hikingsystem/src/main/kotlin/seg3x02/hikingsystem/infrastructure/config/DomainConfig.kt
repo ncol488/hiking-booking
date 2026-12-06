@@ -109,8 +109,8 @@ class DomainConfig {
         tx.wrap<RegisterHiker>(RegisterHikerImpl(hikerFacade))
 
     @Bean
-    fun updateHiker(tx: UseCaseTransactions, hikerFacade: HikerFacade): UpdateHiker =
-        tx.wrap<UpdateHiker>(UpdateHikerImpl(hikerFacade))
+    fun updateHiker(tx: UseCaseTransactions, hikerFacade: HikerFacade,authenticationFacade: AuthenticationFacade,): UpdateHiker =
+        tx.wrap<UpdateHiker>(UpdateHikerImpl(hikerFacade,authenticationFacade))
 
     @Bean
     fun createHike(

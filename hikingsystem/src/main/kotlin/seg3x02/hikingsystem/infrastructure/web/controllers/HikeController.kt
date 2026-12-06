@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RestController
 import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
 import seg3x02.hikingsystem.application.dtos.queries.BrowseHikeResultDto
@@ -19,6 +20,9 @@ import seg3x02.hikingsystem.application.usecases.UpdateHiker
 
 import java.time.LocalDate
 import java.util.UUID
+
+data class HikerLookupRequest(val email: String)
+data class HikerLookupResponse(val hikerId: UUID)
 
 @RestController
 class HikeController(
@@ -65,23 +69,27 @@ class HikeController(
         )
         updateHiker.updateHiker(hikerId, ownChanges)
         return updateHiker.getProfile(hikerId)
-     // Administrator updates
-
+    }
+        
+         // Administrator updates
+    @PostMapping("/api/admin/hikers/lookup")
+    fun lookup(@RequestBody request: HikerLookupRequest): HikerLookupResponse =
+        HikerLookupResponse(updateHiker.findHikerIdByEmail(request.email))
+        
+        
     @GetMapping("/api/admin/hikers/{hikerId}")
     fun hikerProfile(@PathVariable hikerId: UUID): UpdateHikerDto =
         updateHiker.getProfile(hikerId)
 
-    /** Admin may also set membership status, certification and organizer level. */
+   
     @PutMapping("/api/admin/hikers/{hikerId}")
     @Transactional
     fun updateHikerAsAdmin(
         @PathVariable hikerId: UUID,
         @RequestBody form: UpdateHikerDto,
-    ): UpdateHikerDto {
-        updateHiker.updateHiker(hikerId, form)
-        return updateHiker.getProfile(hikerId)
-    }
-}
+    ): UpdateHikerDto =
+        updateHiker.updateHikerAsAdmin(hikerId, form)
+    
     //Admins have no hiker profile. 
     private fun hikerIdOf(user: UserDetailsImpl): UUID =
         user.hikerId ?: throw IllegalStateException("This account has no hiker profile")

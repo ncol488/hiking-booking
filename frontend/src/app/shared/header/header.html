@@ -19,7 +19,7 @@
         Browse Hikes
       </a>
 
-      @if (auth.isSignedIn()) {
+      @if (auth.isSignedIn() && !auth.hasRole('ADMINISTRATOR')) {
         <a
           routerLink="/my-sign-ups"
           routerLinkActive="text-decoration-underline"
@@ -33,6 +33,15 @@
           class="nav-link text-white fw-bold px-0"
         >
           My Profile
+        </a>
+      }
+      @if (auth.hasRole('ADMINISTRATOR')) {
+        <a
+          routerLink= "/admin/hikers"
+          routerLinkActive="text-decoration-underline"
+          class="nav-link text-white fw-bold px-0"
+        >
+          Admin
         </a>
       }
     </nav>
@@ -64,5 +73,6 @@
         </a>
       }
     </div>
+
   </div>
 </header>

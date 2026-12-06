@@ -20,4 +20,5 @@ interface HikerFacade {
     fun getHikerSkill(hikerId: UUID): SkillLevel
     fun getEmail(hikerId: UUID): String
     fun getProfile(hikerId: UUID): UpdateHikerDto?
+    fun findIdByEmail(email: String): UUID?   //for admin to find hiker
 }

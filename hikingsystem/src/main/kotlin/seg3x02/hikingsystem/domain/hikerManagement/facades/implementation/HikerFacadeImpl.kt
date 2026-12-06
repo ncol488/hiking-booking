@@ -117,6 +117,7 @@ class HikerFacadeImpl(
     }
 
     override fun existsHiker(hikerId: UUID): Boolean = hikerRepository.findById(hikerId) != null
+    override fun findIdByEmail(email: String): UUID? = hikerRepository.findByEmail(email.trim().lowercase())?.id
 
     override fun isMembershipActive(hikerId: UUID): Boolean =
         hikerRepository.findById(hikerId)?.membershipStatus == MembershipStatus.ACTIVE
@@ -127,6 +128,7 @@ class HikerFacadeImpl(
 
     private fun requireHiker(hikerId: UUID): Hiker =
         hikerRepository.findById(hikerId) ?: throw IllegalArgumentException("Hiker $hikerId not found")
+        
 
     private fun certificationFrom(dto: UpdateHikerDto): LeaderCertification? {
         val number = dto.certificationNumber?.takeIf { it.isNotBlank() } ?: return null

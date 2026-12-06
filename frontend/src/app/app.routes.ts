@@ -1,6 +1,6 @@
 import { Routes, Router } from '@angular/router';
 import { Home } from './pages/home/home';
-import { signedInGuard, visitorGuard } from './core/auth-guards';
+import { signedInGuard, visitorGuard,adminGuard } from './core/auth-guards';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'CAR-HMS' },
@@ -35,6 +35,12 @@ export const routes: Routes = [
   canActivate: [signedInGuard],
   loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
   title: 'My Profile — CAR-HMS',
+},
+{
+  path: 'admin/hikers',
+  canActivate: [adminGuard],
+  loadComponent: () => import('./pages/admin-hikers/admin-hikers').then((m) => m.AdminHikers),
+  title: 'Update Hiker — CAR-HMS',
 },
   { path: '**', redirectTo: '' },
 ];

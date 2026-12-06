@@ -15,4 +15,5 @@ class UserAccount(
     init {
         require(this.roles.isNotEmpty()) { "A user account must have at least one role" }
     }
+    fun withRoles(newRoles: Set<UserRole>) = UserAccount(id, email, passwordHash, hikerId, status, newRoles)
 }

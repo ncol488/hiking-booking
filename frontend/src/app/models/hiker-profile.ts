@@ -1,7 +1,7 @@
 import { SkillLevel } from './hike';
 import { Address, EmergencyContact } from './hiker';
 
-export type MembershipStatus = 'ACTIVE' | ' INACTIVE;' ;
+export type MembershipStatus = 'ACTIVE' | 'INACTIVE' ;
 
 export interface HikerProfile {
   email: string;                         

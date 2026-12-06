@@ -1,0 +1,88 @@
+<div class="container py-4" style="max-width: 720px">
+    <!-- For Admin tools after web& angular 
+  <p class="mb-2"><a routerLink="/admin">Admin Tools</a></p> PR merge -->
+  <h1 class="h3 mb-3">Update hiker</h1>
+
+  <!-- Find the hiker -->
+  <form class="row g-2 align-items-end mb-4" [formGroup]="searchForm" (ngSubmit)="search()" novalidate>
+    <div class="col">
+      <label for="email" class="form-label">Hiker's email</label>
+      <input id="email" type="email" class="form-control" formControlName="email"
+             [class.is-invalid]="searchForm.controls.email.invalid && searchForm.controls.email.touched" />
+      <div class="invalid-feedback">Enter a valid email address.</div>
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary" [disabled]="searching()">
+        {{ searching() ? 'Searching…' : 'Find' }}
+      </button>
+    </div>
+  </form>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  @if (saved()) {
+    <div class="alert alert-success">Changes saved.</div>
+  }
+
+  @if (hiker(); as h) {
+    <!-- Personal details: read-only for administrators -->
+    <div class="card mb-4">
+      <div class="card-body small">
+        <div class="fw-semibold mb-1">{{ h.name }}</div>
+        <div>{{ h.email }} · {{ h.phone }}</div>
+        @if (h.skillLevel) {
+          <div>Skill level: {{ skillLabels[h.skillLevel] }}</div>
+        }
+        <div class="text-body-secondary mt-2">Personal details are edited by the hiker.</div>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <fieldset class="mb-4">
+        <legend class="h5">Membership</legend>
+        <label for="membershipStatus" class="form-label">Status</label>
+        <select id="membershipStatus" class="form-select" formControlName="membershipStatus" style="max-width: 240px">
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+      </fieldset>
+
+      <fieldset class="mb-4">
+        <legend class="h5">Leader certification</legend>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="certNumber" class="form-label">Certificate number</label>
+            <input id="certNumber" class="form-control" formControlName="certificationNumber" />
+          </div>
+          <div class="col-md-4">
+            <label for="certIssue" class="form-label">Issue date</label>
+            <input id="certIssue" type="date" class="form-control" formControlName="certificationIssueDate" />
+          </div>
+          <div class="col-md-4">
+            <label for="certExpiry" class="form-label">Expiry date</label>
+            <input id="certExpiry" type="date" class="form-control" formControlName="certificationExpiryDate" />
+          </div>
+        </div>
+        <div class="form-text">Required to make this hiker an organizer.</div>
+      </fieldset>
+
+      <fieldset class="mb-4">
+        <legend class="h5">Organizer level</legend>
+        <select id="organizerLevel" class="form-select" formControlName="organizerLevel" style="max-width: 240px">
+          <option value="PARTICIPANT">Participant</option>
+          <option value="ORGANIZER">Organizer (can lead hikes)</option>
+        </select>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary" [disabled]="saving() || form.pristine">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-1"></span> Saving…
+        } @else {
+          Save changes
+        }
+      </button>
+    </form>
+  }
+</div>
