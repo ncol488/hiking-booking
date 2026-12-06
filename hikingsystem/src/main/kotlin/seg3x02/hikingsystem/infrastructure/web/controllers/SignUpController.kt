@@ -15,21 +15,17 @@ import seg3x02.hikingsystem.application.dtos.queries.SignUpResultDto
 import seg3x02.hikingsystem.application.usecases.CancelSignUp
 import seg3x02.hikingsystem.application.usecases.SignUpForHike
 import seg3x02.hikingsystem.infrastructure.security.UserDetailsImpl
+import org.springframework.web.bind.annotation.ExceptionHandler
 import java.util.UUID
 
-/**
- * The hiker id ALWAYS comes from the signed-in user, never from the URL or body:
- * a hiker can only sign up / list / cancel for themselves.
- */
+//a hiker can only sign up / list / cancel for themselves
 @RestController
 class SignUpController(
     private val signUpForHike: SignUpForHike,
     private val cancelSignUp: CancelSignUp,
 ) {
 
-    /** Sign Up for Hike. SecurityConfig: /api/hikes/{id}/sign-ups/** -> HIKER, HIKING_ORGANIZER. */
     @PostMapping("/api/hikes/{hikeId}/sign-ups")
-    @Transactional
     fun signUp(
         @PathVariable hikeId: UUID,
         @AuthenticationPrincipal user: UserDetailsImpl,
@@ -37,14 +33,14 @@ class SignUpController(
         ResponseEntity.status(HttpStatus.CREATED)
             .body(signUpForHike.signUpForHike(SignUpCreateDto(hikerId = hikerIdOf(user), hikeId = hikeId)))
 
-    /** Cancel Sign-Up, step 1: my active sign-ups. */
+ // Cancel Sign-Up, step 1: my active sign-ups. 
     @GetMapping("/api/hikers/me/sign-ups")
     fun mySignUps(@AuthenticationPrincipal user: UserDetailsImpl): List<MySignUpDto> =
         cancelSignUp.listMySignUps(hikerIdOf(user))
-
-    /** Cancel Sign-Up, step 2. POST, not DELETE: the sign-up is kept with status CANCELLED. */
+        
+    
+// POST, not DELETE: the sign-up is kept with status CANCELLED. 
     @PostMapping("/api/hikes/{hikeId}/sign-ups/{signUpId}/cancellation")
-    @Transactional
     fun cancel(
         @PathVariable hikeId: UUID,
         @PathVariable signUpId: UUID,
@@ -54,7 +50,8 @@ class SignUpController(
         return ResponseEntity.noContent().build()
     }
 
-    /** Admins have no hiker profile, so they cannot sign up. */
     private fun hikerIdOf(user: UserDetailsImpl): UUID =
         user.hikerId ?: throw IllegalStateException("This account has no hiker profile")
+        
+
 }

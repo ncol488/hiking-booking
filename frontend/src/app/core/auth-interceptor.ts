@@ -19,7 +19,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((err: HttpErrorResponse) => {
       if (useStored && err.status === 401) {
         auth.signOut();
-        router.navigateByUrl('/sign-in');
+        router.navigateByUrl('/signin');
       }
       return throwError(() => err);
     }),

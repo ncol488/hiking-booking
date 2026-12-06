@@ -5,4 +5,5 @@ import java.util.*
 
 interface UpdateHiker {
     fun updateHiker(hikerId: UUID, hikerInfo: UpdateHikerDto): Boolean
+    fun getProfile(hikerId: UUID): UpdateHikerDto
 }

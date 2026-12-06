@@ -69,7 +69,7 @@
 
             <div class="card-footer bg-transparent border-0 pb-3">
               @if (!auth.isSignedIn()) {
-                <a class="btn btn-outline-primary btn-sm" routerLink="/sign-in">Sign in to sign up</a>
+                <a class="btn btn-outline-primary btn-sm" routerLink="/signin">Sign in to sign up</a>
               } @else if (hike.matchesSkillLevel === false) {
                 <button class="btn btn-secondary btn-sm" disabled>Above your level</button>
               } @else {

@@ -11,4 +11,6 @@ interface SignUpFacade {
     fun cancelSignUp(cancelInfo: SignUpCancelDto)
     fun getSignUpsForHike(hikeId: UUID): List<SignUp>
     fun cancelAllSignUpsForHike(hikeId: UUID): List<SignUp>
+    fun getActiveSignUp(hikerId: UUID, hikeId: UUID): SignUp?
+    fun getWaitlistPosition(signUpId: UUID): Int?
 }

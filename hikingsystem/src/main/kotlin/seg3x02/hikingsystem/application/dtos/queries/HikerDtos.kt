@@ -34,5 +34,5 @@ data class UpdateHikerDto(
     val certificationNumber: String? = null,
     val certificationIssueDate: LocalDate? = null,
     val certificationExpiryDate: LocalDate? = null,
-    var organizerLevel: OrganizerLevel,
+    var organizerLevel: OrganizerLevel? = null,
 )

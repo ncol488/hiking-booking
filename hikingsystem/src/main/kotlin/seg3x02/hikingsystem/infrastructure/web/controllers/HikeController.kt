@@ -5,24 +5,28 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PutMapping
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
 import seg3x02.hikingsystem.application.dtos.queries.BrowseHikeResultDto
 import seg3x02.hikingsystem.application.dtos.queries.BrowseHikesDto
 import seg3x02.hikingsystem.application.usecases.BrowseHikes
 import seg3x02.hikingsystem.infrastructure.security.UserDetailsImpl
+import seg3x02.hikingsystem.application.usecases.UpdateHiker
+
 import java.time.LocalDate
 import java.util.UUID
 
 @RestController
 class HikeController(
     private val browseHikes: BrowseHikes,
+    private val updateHiker: UpdateHiker,
 ) {
 
-    /**
-     * Browse Hikes. Public (permitAll in SecurityConfig).
-     * The viewer's email and hiker id come from the authenticated user, never from the request,
-     */
+    
     @GetMapping("/api/hikes")
     fun browse(
         @RequestParam(required = false) trail: String?,
@@ -39,5 +43,46 @@ class HikeController(
                 hikerId = user?.hikerId,
             ),
         )
+       
+    @GetMapping("/api/hikers/me")
+    fun myProfile(@AuthenticationPrincipal user: UserDetailsImpl): UpdateHikerDto =
+       updateHiker.getProfile(hikerIdOf(user)) 
         
+    @PutMapping("/api/hikers/me")
+    @Transactional
+    fun updateMyProfile(
+        @AuthenticationPrincipal user: UserDetailsImpl,
+        @RequestBody form: UpdateHikerDto,
+    ): UpdateHikerDto {
+        val hikerId = hikerIdOf(user)
+        val ownChanges = UpdateHikerDto(
+            email = user.username,
+            name = form.name,
+            phone = form.phone,
+            address = form.address,
+            emergencyContact = form.emergencyContact,
+            skillLevel = form.skillLevel,
+        )
+        updateHiker.updateHiker(hikerId, ownChanges)
+        return updateHiker.getProfile(hikerId)
+     // Administrator updates
+
+    @GetMapping("/api/admin/hikers/{hikerId}")
+    fun hikerProfile(@PathVariable hikerId: UUID): UpdateHikerDto =
+        updateHiker.getProfile(hikerId)
+
+    /** Admin may also set membership status, certification and organizer level. */
+    @PutMapping("/api/admin/hikers/{hikerId}")
+    @Transactional
+    fun updateHikerAsAdmin(
+        @PathVariable hikerId: UUID,
+        @RequestBody form: UpdateHikerDto,
+    ): UpdateHikerDto {
+        updateHiker.updateHiker(hikerId, form)
+        return updateHiker.getProfile(hikerId)
+    }
+}
+    //Admins have no hiker profile. 
+    private fun hikerIdOf(user: UserDetailsImpl): UUID =
+        user.hikerId ?: throw IllegalStateException("This account has no hiker profile")
 }

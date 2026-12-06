@@ -3,6 +3,8 @@ package seg3x02.hikingsystem.domain.hikerManagement.facades.implementation
 import seg3x02.hikingsystem.application.dtos.queries.HikerSkillProfileDto
 import seg3x02.hikingsystem.application.dtos.queries.RegisterHikerDto
 import seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto
+import seg3x02.hikingsystem.application.dtos.queries.AddressDto
+import seg3x02.hikingsystem.application.dtos.queries.EmergencyContactDto
 import seg3x02.hikingsystem.domain.authentication.facades.AuthenticationFacade
 import seg3x02.hikingsystem.domain.hikerManagement.common.EventEmitter
 import seg3x02.hikingsystem.domain.hikerManagement.entities.Hiker
@@ -19,6 +21,7 @@ import seg3x02.hikingsystem.domain.hikerManagement.factories.HikerFactory
 import seg3x02.hikingsystem.domain.hikerManagement.repositories.HikerRepository
 import seg3x02.hikingsystem.domain.hikerManagement.repositories.InvitationCodeRepository
 import seg3x02.hikingsystem.domain.hikerManagement.services.toProfileAddress
+import seg3x02.hikingsystem.domain.hikerManagement.services.toAddressDto
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -82,8 +85,8 @@ class HikerFacadeImpl(
         }
         hikerInfo.skillLevel?.let { profile.skillLevel = it }
         hikerInfo.membershipStatus?.let { hiker.membershipStatus = it }
-        hiker.organizerLevel = hikerInfo.organizerLevel
-
+       hikerInfo.organizerLevel?.let { hiker.organizerLevel = it }  
+       
         val newCertification = certificationFrom(hikerInfo)
         if (newCertification != null) hiker.leaderCertification = newCertification
 
@@ -131,6 +134,23 @@ class HikerFacadeImpl(
         val expires = dto.certificationExpiryDate ?: return null
         return LeaderCertification(number, issued.atStartOfDay(), expires.atTime(LocalTime.MAX))
     }
-
+override fun getProfile(hikerId: UUID): UpdateHikerDto? {
+    val hiker = hikerRepository.findById(hikerId) ?: return null
+    val p = hiker.profile
+    val cert = hiker.leaderCertification
+    return UpdateHikerDto(
+        email = hiker.email,
+        name = p.name,
+        phone = p.phoneNumber,
+        address = p.address.toAddressDto(),
+        emergencyContact = EmergencyContactDto(p.emergencyContactName, p.emergencyContactNumber),
+        skillLevel = p.skillLevel,
+        membershipStatus = hiker.membershipStatus,
+        certificationNumber = cert?.certificationNumber,
+        certificationIssueDate = cert?.issueDate?.toLocalDate(),
+        certificationExpiryDate = cert?.expiryDate?.toLocalDate(),
+        organizerLevel = hiker.organizerLevel,
+    )
+}
     private fun now(): Date = Date.from(clock.instant())
 }

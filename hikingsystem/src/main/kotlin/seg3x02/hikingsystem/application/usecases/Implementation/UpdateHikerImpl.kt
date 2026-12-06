@@ -19,7 +19,10 @@ class UpdateHikerImpl(
             throw IllegalStateException("Hiker update failed: ${e.message}", e)
         }
     }
+    override fun getProfile(hikerId: UUID): UpdateHikerDto =
+    hikerFacade.getProfile(hikerId) ?: throw IllegalArgumentException("Hiker not found with ID: $hikerId")
 }
+ 
 
 private fun validatePreconditions(dto: UpdateHikerDto) {
 
@@ -31,5 +34,8 @@ private fun validatePreconditions(dto: UpdateHikerDto) {
         if (!dto.certificationIssueDate.isBefore(dto.certificationExpiryDate)) {
             throw IllegalArgumentException("Hiker cannot be updated: certification issue date must be before expiry date")
         }
+        
     }
+    
+   
 }

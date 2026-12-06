@@ -36,9 +36,11 @@ class BrowseHikesImpl(
                 hike.difficulty == SkillLevel.BEGINNER || hike.difficulty == SkillLevel.INTERMEDIATE
 
             SkillLevel.INTERMEDIATE ->
-                hike.difficulty == SkillLevel.INTERMEDIATE || hike.difficulty == SkillLevel.EXPERT
+            hike.difficulty == SkillLevel.BEGINNER ||// intermediate can sign up for beginner hikes
+                hike.difficulty == SkillLevel.INTERMEDIATE || 
+                    hike.difficulty == SkillLevel.EXPERT
 
-            SkillLevel.EXPERT -> hike.difficulty == SkillLevel.EXPERT
+            SkillLevel.EXPERT -> true // can join any difficulty
         }
     }
 }

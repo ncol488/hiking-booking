@@ -52,12 +52,12 @@ export class BrowseHikes implements OnInit {
     this.search();
   }
 
-  /** LocalDateTime has no zone, so the browser parses it as local time (what we want). */
+
   protected startOf(hike: BrowseHikeResult): Date {
     return new Date(hike.startDateTime);
   }
 
-  /** java.time.Duration arrives as ISO-8601, e.g. "PT3H30M". */
+ 
   protected durationLabel(iso: string): string {
     const m = /^PT(?:(\d+)H)?(?:(\d+)M)?/.exec(iso);
     if (!m) return iso;

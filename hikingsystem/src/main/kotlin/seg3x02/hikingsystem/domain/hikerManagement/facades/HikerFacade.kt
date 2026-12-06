@@ -19,4 +19,5 @@ interface HikerFacade {
     fun isMembershipActive(hikerId: UUID): Boolean
     fun getHikerSkill(hikerId: UUID): SkillLevel
     fun getEmail(hikerId: UUID): String
+    fun getProfile(hikerId: UUID): UpdateHikerDto?
 }
