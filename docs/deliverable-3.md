@@ -68,6 +68,16 @@ Access to protected API endpoints is restricted through Spring Security. This pr
 The authenticated user endpoint returns only the information needed by the frontend, such as the user's email, roles, and associated hiker ID. Password hashes are never included in responses sent to the frontend. Additionally, ownership and authorization checks are enforced in situations where a request concerns a specific hiker. For instance, a hiker should not be permitted to retrieve or modify another hiker's private profile information because they both have the HIKER role. 
 
 ### Unavailability of External Services
+CAR-HMS depends on external services for weather information and email delivery. To prevent these services from becoming single points of failure, the application accesses them through interfaces in the application layer. The infrastructure layer provides the concrete implementations, including the Open-Meteo weather adapter and the Spring email adapter. This keeps the application logic independent from a specific external provider.
+
+The weather adapter is designed to fail gracefully. If Open-Meteo cannot be reached, times out, returns an error, or does not provide a valid forecast, the adapter logs the failure and returns `null`. The Send Hike Reminder use case continues and sends the reminder without a weather warning. Therefore, a temporary weather-service outage does not prevent hikers from receiving the rest of the reminder information.
+
+Email delivery is also treated as an external service that may be unavailable. If the configured SMTP service fails, the email adapter catches the exception and logs a warning instead of propagating the failure back to the application use case. As a result, operations such as cancelling a hike are not rolled back simply because a notification email could not be sent.
+
+NCC trail information is implemented using a replicated data source. A bundled JSON file contains the trail records used by the system, and an infrastructure import service reads this replicated NCC data and updates the trail database when the application starts. This avoids coupling the domain and application layers to the NCC data source and provides a predictable data source for testing and demonstrations.
+
+These mechanisms improve system availability by allowing the core application to continue operating when an external service is temporarily unavailable.
+
 
 ### Concurrency and Deployment Architecture Style
 
