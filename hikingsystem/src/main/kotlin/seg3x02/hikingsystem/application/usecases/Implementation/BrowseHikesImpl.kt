@@ -24,9 +24,13 @@ class BrowseHikesImpl(
         val hikerId = request.hikerId ?: return hikes.map { it.copy(matchesSkillLevel = null) }
         val skillProfile = hikerFacade.getSkillProfile(hikerId)
         return hikes.map { hike ->
-            hike.copy(matchesSkillLevel = skillProfile.matches(hike))
+            hike.copy(matchesSkillLevel = skillProfile.matches(hike), canSignUp = skillProfile.canSignUpFor(hike))
         }
     }
+
+    // Same rule as SignUpForHike: an active member may join a hike at most one level above their skill level.
+    private fun HikerSkillProfileDto.canSignUpFor(hike: BrowseHikeResultDto): Boolean =
+        membershipStatus == MembershipStatus.ACTIVE && hike.difficulty.ordinal <= skillLevel.ordinal + 1
 
     private fun HikerSkillProfileDto.matches(hike: BrowseHikeResultDto): Boolean {
         if (membershipStatus != MembershipStatus.ACTIVE) return false

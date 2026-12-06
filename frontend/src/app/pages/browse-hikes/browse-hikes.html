@@ -70,8 +70,8 @@
             <div class="card-footer bg-transparent border-0 pb-3">
               @if (!auth.isSignedIn()) {
                 <a class="btn btn-outline-primary btn-sm" routerLink="/signin">Sign in to sign up</a>
-              } @else if (hike.matchesSkillLevel === false) {
-                <button class="btn btn-secondary btn-sm" disabled>Above your level</button>
+              } @else if (hike.canSignUp === false) {
+                <button class="btn btn-secondary btn-sm" disabled title="Inactive membership, or more than one level above your skill">Not eligible</button>
               } @else {
                 <a class="btn btn-sm" [class]="hike.remainingSpots > 0 ? 'btn-primary' : 'btn-outline-primary'"
                    [routerLink]="['/hikes', hike.hikeId, 'sign-up']">

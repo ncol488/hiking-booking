@@ -20,4 +20,15 @@ class AuthenticationFacadeImpl(
 
     override fun hasRole(userId: UserId, role: UserRole): Boolean =
         getAccount(userId)?.let { domainService.hasRole(it, role) } ?: false
+        
+    //added to change participant to organizer by admin
+    override fun grantRole(email: String, role: UserRole) {
+    val account = accountRepository.findByEmail(email) ?: throw IllegalArgumentException("No user account for $email")
+    if (role !in account.roles) accountRepository.save(account.withRoles(account.roles + role))
+}
+
+override fun revokeRole(email: String, role: UserRole) {
+    val account = accountRepository.findByEmail(email) ?: throw IllegalArgumentException("No user account for $email")
+    if (role in account.roles) accountRepository.save(account.withRoles(account.roles - role))
+}
 }

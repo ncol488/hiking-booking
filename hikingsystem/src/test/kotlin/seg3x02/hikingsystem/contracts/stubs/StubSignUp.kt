@@ -127,6 +127,14 @@ class InMemorySignUpFacade(
         repository.save(s)
         emitter.emit(SignUpCancelled(s.id, s.hikerId, s.hikeId))
     }
+    override fun getActiveSignUp(hikerId: UUID, hikeId: UUID): SignUp? =
+    repository.findActiveByHikerAndHike(hikerId, hikeId)
+
+override fun getWaitlistPosition(signUpId: UUID): Int? {
+    val s = repository.find(signUpId) ?: return null
+    if (s.status != SignUpStatus.WAITLISTED) return null
+    return repository.waitlist(s.hikeId).sortedBy { it.signUpTime }.indexOfFirst { it.id == signUpId } + 1
+}
 
     override fun getSignUpsForHike(hikeId: UUID): List<SignUp> =
         repository.store.values.filter { it.hikeId == hikeId }
@@ -192,4 +200,8 @@ class StubHikeAndHikerFacade(private val repository: InMemorySignUpRepository): 
     
     override fun existsHiker(hikerId: UUID): Boolean = throw unsupported()
     override fun getEmail(hikerId: UUID): String = throw unsupported()
+
+    // Update Hiker profile queries (not used by these contracts)
+    override fun getProfile(hikerId: UUID): seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto? = null
+    override fun findIdByEmail(email: String): UUID? = null
 }

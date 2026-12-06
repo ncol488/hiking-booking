@@ -49,6 +49,16 @@ class StubAuthenticationFacade(
 
     override fun hasRole(userId: UserId, role: UserRole): Boolean =
         getAccount(userId)?.let { domainService.hasRole(it, role) } == true
+
+    override fun grantRole(email: String, role: UserRole) {
+        val account = repository.findByEmail(email) ?: throw IllegalArgumentException("No user account for $email")
+        if (role !in account.roles) repository.save(account.withRoles(account.roles + role))
+    }
+
+    override fun revokeRole(email: String, role: UserRole) {
+        val account = repository.findByEmail(email) ?: throw IllegalArgumentException("No user account for $email")
+        if (role in account.roles) repository.save(account.withRoles(account.roles - role))
+    }
 }
 
 class StubReportingFacade(

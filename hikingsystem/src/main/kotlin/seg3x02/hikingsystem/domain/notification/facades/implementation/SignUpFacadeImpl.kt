@@ -95,4 +95,16 @@ class SignUpFacadeImpl(
         signUpRepository.find(signUpId) ?: throw IllegalArgumentException("Sign-up $signUpId not found")
 
     private fun now(): LocalDateTime = LocalDateTime.now(clock)
+    
+    override fun getActiveSignUp(hikerId: UUID, hikeId: UUID): SignUp? =
+        signUpRepository.findActiveByHikerAndHike(hikerId, hikeId)
+
+    override fun getWaitlistPosition(signUpId: UUID): Int? {
+        val signUp = signUpRepository.find(signUpId) ?: return null
+        if (signUp.status != SignUpStatus.WAITLISTED) return null
+        return signUpRepository.findByHike(signUp.hikeId)
+            .filter { it.status == SignUpStatus.WAITLISTED }
+            .sortedBy { it.signUpTime }
+            .indexOfFirst { it.id == signUpId } + 1
+    }
 }

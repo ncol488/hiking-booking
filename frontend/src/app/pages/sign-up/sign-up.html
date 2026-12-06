@@ -1,0 +1,63 @@
+<div class="container py-4" style="max-width: 600px">
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+    </div>
+  } @else if (result(); as r) {
+    <!-- Step 2: result -->
+    @if (r.status === 'CONFIRMED') {
+      <div class="alert alert-success">
+        <h1 class="h4">You're confirmed for {{ hike()?.title }}</h1>
+        <p class="mb-0">{{ hike()?.startDateTime | date: 'EEEE MMM d, y · h:mm a' }}. A confirmation email was sent.</p>
+      </div>
+    } @else {
+      <div class="alert alert-warning">
+        <h1 class="h4">You're on the waitlist for {{ hike()?.title }}</h1>
+        <p class="mb-0">
+          Your position: <strong>{{ r.waitlistPosition }}</strong>. We'll email you if a spot opens up.
+          An email with your position was sent.
+        </p>
+      </div>
+    }
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" routerLink="/my-sign-ups">My sign-ups</a>
+      <a class="btn btn-outline-secondary" routerLink="/hikes">Back to hikes</a>
+    </div>
+  } @else if (hike(); as h) {
+    <!-- Step 1: confirm -->
+    <h1 class="h3 mb-3">Sign up for {{ h.title }}?</h1>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <p class="mb-1"><strong>{{ h.trailName }}</strong> · {{ labels[h.difficulty] }}</p>
+        <p class="mb-1">{{ h.startDateTime | date: 'EEEE MMM d, y · h:mm a' }}</p>
+        <p class="mb-1">Organizer: {{ h.organizerName }}</p>
+        <p class="mb-0">
+          @if (h.remainingSpots > 0) {
+            {{ h.remainingSpots }} {{ h.remainingSpots === 1 ? 'spot' : 'spots' }} left
+          } @else {
+            <span class="text-danger">This hike is full: you'll be added to the waitlist.</span>
+          }
+        </p>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-primary" (click)="confirm()" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner-border spinner-border-sm me-1"></span> Signing up…
+        } @else {
+          {{ h.remainingSpots > 0 ? 'Confirm' : 'Join waitlist' }}
+        }
+      </button>
+      <a class="btn btn-outline-secondary" routerLink="/hikes">Cancel</a>
+    </div>
+  } @else {
+    <div class="alert alert-danger">{{ error() }}</div>
+    <a class="btn btn-outline-secondary" routerLink="/hikes">Back to hikes</a>
+  }
+</div>

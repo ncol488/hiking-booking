@@ -24,7 +24,11 @@ import kotlin.String
 class UpdateHikerSteps {
 
     private val hikerFacade = StubUpdateHikerFacade()
-    private val updateHikerUseCase = UpdateHikerImpl(hikerFacade)
+    private val updateHikerUseCase = UpdateHikerImpl(
+        hikerFacade,
+        seg3x02.hikingsystem.contracts.stubs.StubAuthenticationFacade(seg3x02.hikingsystem.contracts.stubs.InMemoryUserAccountRepository()),
+        java.time.Clock.systemDefaultZone(),
+    )
 
     private val targetHikerId: UUID = UUID.randomUUID()
     private val adminId: UUID = UUID.randomUUID()

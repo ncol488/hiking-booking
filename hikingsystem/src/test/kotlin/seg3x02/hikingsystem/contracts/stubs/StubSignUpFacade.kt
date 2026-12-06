@@ -20,8 +20,15 @@ class StubSignUpFacade : SignUpFacade {
     override fun getStatus(signUpId: UUID): SignUpStatus =
         signUps.first { it.id == signUpId }.status
 
+         //added new methods for sign up
+ override fun getActiveSignUp(hikerId: UUID, hikeId: UUID): SignUp? =
+    throw UnsupportedOperationException("Active sign-up lookup is outside this contract")
+
+override fun getWaitlistPosition(signUpId: UUID): Int? =
+    throw UnsupportedOperationException("Waitlist position is outside this contract")
     override fun cancelSignUp(cancelInfo: SignUpCancelDto) =
         throw UnsupportedOperationException("Individual cancellation is outside this contract")
+       
 
     override fun getSignUpsForHike(hikeId: UUID): List<SignUp> =
         signUps.filter { it.hikeId == hikeId }

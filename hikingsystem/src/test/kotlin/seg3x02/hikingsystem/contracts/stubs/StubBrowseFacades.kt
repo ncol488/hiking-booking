@@ -135,4 +135,8 @@ class StubHikerFacade : HikerFacade {
     override fun getEmail(hikerId: UUID): String =
         emails[hikerId]
             ?: throw IllegalArgumentException("No email found for hiker")
+
+    // Update Hiker profile queries (not used by these contracts)
+    override fun getProfile(hikerId: UUID): seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto? = null
+    override fun findIdByEmail(email: String): UUID? = null
 }

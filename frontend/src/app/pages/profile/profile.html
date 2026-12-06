@@ -1,0 +1,113 @@
+<div class="container py-4" style="max-width: 720px">
+  <h1 class="h3 mb-3">My profile</h1>
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+    </div>
+  } @else if (profile(); as p) {
+    <!-- Managed by the club -->
+    <div class="card mb-4">
+      <div class="card-body small">
+        <div class="mb-1"><strong>Email:</strong> {{ p.email }}</div>
+        <div class="mb-1">
+          <strong>Membership:</strong>
+          <span class="badge ms-1"
+                [class.text-bg-success]="p.membershipStatus === 'ACTIVE'"
+                [class.text-bg-secondary]="p.membershipStatus !== 'ACTIVE'">{{ p.membershipStatus }}</span>
+        </div>
+        <div class="mb-1"><strong>Organizer level:</strong> {{ p.organizerLevel }}</div>
+        @if (p.certificationNumber) {
+          <div><strong>Leader certification:</strong> {{ p.certificationNumber }} (expires {{ p.certificationExpiryDate }})</div>
+        }
+        <div class="text-body-secondary mt-2">Email, membership and certification are managed by club administrators.</div>
+      </div>
+    </div>
+
+    @if (saved()) {
+      <div class="alert alert-success">Your profile was saved.</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <fieldset class="mb-4">
+        <legend class="h5">Personal information</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="name" class="form-label">Full name</label>
+            <input id="name" class="form-control" formControlName="name" [class.is-invalid]="invalid('name')" />
+            <div class="invalid-feedback">Your name is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="phone" class="form-label">Phone</label>
+            <input id="phone" type="tel" class="form-control" formControlName="phone" [class.is-invalid]="invalid('phone')" />
+            <div class="invalid-feedback">Your phone number is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="skillLevel" class="form-label">Skill level</label>
+            <select id="skillLevel" class="form-select" formControlName="skillLevel" [class.is-invalid]="invalid('skillLevel')">
+              @for (s of skillLevels; track s[0]) {
+                <option [value]="s[0]">{{ s[1] }}</option>
+              }
+            </select>
+            <div class="form-text">Decides which hikes you can sign up for.</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-4" formGroupName="address">
+        <legend class="h5">Home address</legend>
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label for="street" class="form-label">Street</label>
+            <input id="street" class="form-control" formControlName="street" [class.is-invalid]="invalid('address.street')" />
+            <div class="invalid-feedback">Street is required.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="unitNumber" class="form-label">Unit <span class="text-body-secondary">(optional)</span></label>
+            <input id="unitNumber" class="form-control" formControlName="unitNumber" />
+          </div>
+          <div class="col-md-8">
+            <label for="city" class="form-label">City</label>
+            <input id="city" class="form-control" formControlName="city" [class.is-invalid]="invalid('address.city')" />
+            <div class="invalid-feedback">City is required.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="postalCode" class="form-label">Postal code</label>
+            <input id="postalCode" class="form-control" formControlName="postalCode" [class.is-invalid]="invalid('address.postalCode')" />
+            <div class="invalid-feedback">Postal code is required.</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-4" formGroupName="emergencyContact">
+        <legend class="h5">Emergency contact</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="ecName" class="form-label">Name</label>
+            <input id="ecName" class="form-control" formControlName="name" [class.is-invalid]="invalid('emergencyContact.name')" />
+            <div class="invalid-feedback">Contact name is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="ecPhone" class="form-label">Phone</label>
+            <input id="ecPhone" type="tel" class="form-control" formControlName="phone" [class.is-invalid]="invalid('emergencyContact.phone')" />
+            <div class="invalid-feedback">Contact phone is required.</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary" [disabled]="saving() || form.pristine">
+        @if (saving()) {
+          <span class="spinner-border spinner-border-sm me-1"></span> Saving…
+        } @else {
+          Save changes
+        }
+      </button>
+    </form>
+  } @else {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+</div>
+

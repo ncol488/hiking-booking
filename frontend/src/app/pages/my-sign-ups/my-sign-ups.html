@@ -1,0 +1,54 @@
+<div class="container py-4" style="max-width: 800px">
+  <h1 class="h3 mb-3">My sign-ups</h1>
+
+  @if (success()) {
+    <div class="alert alert-success">{{ success() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="text-center py-5">
+      <div class="spinner-border" role="status"><span class="visually-hidden">Loading…</span></div>
+    </div>
+  } @else if (signUps().length === 0) {
+    <p class="text-body-secondary">You have no upcoming sign-ups.</p>
+    <a class="btn btn-primary" routerLink="/hikes">Browse hikes</a>
+  } @else {
+    <ul class="list-group">
+      @for (s of signUps(); track s.signUpId) {
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+          <div>
+            <div class="fw-semibold">{{ s.title }}</div>
+            <div class="small text-body-secondary">
+              {{ s.trailName }} · {{ s.startDateTime | date: 'EEE MMM d, y · h:mm a' }}
+            </div>
+            <div class="small text-body-secondary">Cancel by {{ s.registrationDeadline | date: 'MMM d, h:mm a' }}</div>
+            @if (s.status === 'CONFIRMED') {
+              <span class="badge text-bg-success mt-1">Confirmed</span>
+            } @else {
+              <span class="badge text-bg-warning mt-1">Waitlisted · position {{ s.waitlistPosition }}</span>
+            }
+          </div>
+
+          <div class="d-flex gap-2 align-items-center">
+            @if (confirmingId() === s.signUpId) {
+              <span class="small">Cancel this sign-up?</span>
+              <button type="button" class="btn btn-danger btn-sm" (click)="cancel(s)" [disabled]="cancellingId() === s.signUpId">
+                @if (cancellingId() === s.signUpId) {
+                  <span class="spinner-border spinner-border-sm"></span>
+                } @else {
+                  Yes, cancel
+                }
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" (click)="confirmingId.set(null)">Keep</button>
+            } @else {
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="confirmingId.set(s.signUpId)">Cancel sign-up</button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

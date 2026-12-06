@@ -111,8 +111,13 @@ class DomainConfig {
         tx.wrap<RegisterHiker>(RegisterHikerImpl(hikerFacade))
 
     @Bean
-    fun updateHiker(tx: UseCaseTransactions, hikerFacade: HikerFacade): UpdateHiker =
-        tx.wrap<UpdateHiker>(UpdateHikerImpl(hikerFacade))
+    fun updateHiker(
+        tx: UseCaseTransactions,
+        hikerFacade: HikerFacade,
+        authenticationFacade: AuthenticationFacade,
+        clock: Clock,
+    ): UpdateHiker =
+        tx.wrap<UpdateHiker>(UpdateHikerImpl(hikerFacade, authenticationFacade, clock))
 
     @Bean
     fun createHike(
@@ -146,8 +151,8 @@ class DomainConfig {
         tx.wrap<SignUpForHike>(SignUpForHikeImpl(hikerFacade, hikeFacade, signUpFacade))
 
     @Bean
-    fun cancelSignUp(tx: UseCaseTransactions, hikeFacade: HikeFacade, signUpFacade: SignUpFacade): CancelSignUp =
-        tx.wrap<CancelSignUp>(CancelSignUpImpl(hikeFacade, signUpFacade))
+    fun cancelSignUp(tx: UseCaseTransactions, hikeFacade: HikeFacade, signUpFacade: SignUpFacade, clock: Clock): CancelSignUp =
+        tx.wrap<CancelSignUp>(CancelSignUpImpl(hikeFacade, signUpFacade, clock))
 
     @Bean
     fun sendHikeReminder(

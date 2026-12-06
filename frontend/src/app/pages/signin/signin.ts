@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AuthenticationService } from "../../authentication-service";
 import { RouterLink } from '@angular/router';
 
@@ -13,6 +14,7 @@ import { RouterLink } from '@angular/router';
 
 export class Signin {
     private authenticationService = inject(AuthenticationService);
+     
 
     email = '';
     password = '';
@@ -29,15 +31,15 @@ export class Signin {
         this.loading = true;
 
         this.authenticationService.signIn(this.email, this.password).subscribe({
-            next: () => {
-                this.loading = false;
-                this.password = '';
-            },
-            error: () => {
-                this.loading = false;
-                this.message = 'Invalid email or password.';
-            },
-        });
-    }
-
+        next: () => {
+        this.loading = false;
+        this.password = '';
+       
+      },
+      error: (err: HttpErrorResponse) => {
+        this.loading = false;
+        this.message = err.status === 401 ? 'Invalid email or password.' : 'Could not sign in. Please try again.';
+      },
+    });
+  }
 }

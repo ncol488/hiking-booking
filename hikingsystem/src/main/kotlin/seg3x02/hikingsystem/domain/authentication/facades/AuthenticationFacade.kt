@@ -9,4 +9,6 @@ interface AuthenticationFacade {
     fun getAccountByEmail(email: String): UserAccount?
     fun canAuthenticate(userId: UserId): Boolean
     fun hasRole(userId: UserId, role: UserRole): Boolean
+    fun grantRole(email: String, role: UserRole)
+    fun revokeRole(email: String, role: UserRole)
 }

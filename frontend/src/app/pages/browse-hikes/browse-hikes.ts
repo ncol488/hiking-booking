@@ -52,12 +52,12 @@ export class BrowseHikes implements OnInit {
     this.search();
   }
 
- 
+
   protected startOf(hike: BrowseHikeResult): Date {
     return new Date(hike.startDateTime);
   }
 
-  
+ 
   protected durationLabel(iso: string): string {
     const m = /^PT(?:(\d+)H)?(?:(\d+)M)?/.exec(iso);
     if (!m) return iso;
