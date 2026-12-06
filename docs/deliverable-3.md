@@ -37,7 +37,50 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 
 ## Assumptions
 
+### Authentication
 Authentication and authorization: Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
+
+- **Ownership:** The hiker is always taken from the signed-in user, never from the URL or request body. A hiker can only view or change their own profile and sign-ups.
+
+### Browse Hikes
+- **Skill rule:** A hiker may sign up for a hike at most one level above their skill level, so hikes at or below their level are allowed (e.g., an intermediate hiker can sign up for beginner, intermediate, and expert hikes).
+
+### Sign Up / Cancel Sign-Up
+- My Sign-ups shows only active sign-ups on hikes that still accept cancellations (open or full, so the registration deadline hasn't passed).
+
+### Register Hiker
+- This is a public page; signed-in users are redirected away from it, and after a successful registration, the hiker is signed in automatically.
+
+### Update Hiker
+- Hikers cannot change their email because it is used to sign into their account, but they can update their skill level by themselves.
+- An administrator finds a hiker by email and may change only membership status, leader certification, and organizer level, but not the hiker’s personal details.
+- Promoting a hiker to Organizer Level requires a valid leader certification: number, issue date, and expiry date entered together, with the expiry date in the future.
+- Demotion of a hiker keeps the certification on file: the certification is a credential, while the organizer level is a permission.
+- Administrator accounts have no hiker profile, so administrators cannot sign up for hikes or have a hiker profile.
+
+## Changes to the Domain and Application Layers
+
+### Application Layer
+
+| Change | Reason |
+| :--- | :--- |
+| SignUpForHike.signUpForHike now returns SignUpResultDto | The UI must tell the hiker whether they were confirmed or waitlisted, and at which position. |
+| SignUpForHikeImpl: each precondition has its own error message | The generic "a precondition was not met" didn't tell the hiker what to fix. |
+| CancelSignUp: added listMySignUps(hikerId) | To list the hiker's cancellable sign-ups. |
+| New DTOs SignUpResultDto and MySignUpDto | Shows the results for Sign Up and the My Sign-ups list. |
+| UpdateHiker: added getProfile, findHikerIdByEmail, and updateHikerAsAdmin | A query to prefill the profile form (updateHiker is a command and returns no data); allows an admin to look up a hiker by email and update the hiker. |
+| UpdateHikerImpl now takes AuthenticationFacade and Clock | To check role changes and check certification expiry. |
+
+### Domain Layer
+
+| Change | Reason |
+| :--- | :--- |
+| SignUpFacade: added getActiveSignUp(hikerId, hikeId) and getWaitlistPosition(signUpId) | To list My Sign-ups for the hiker and show their waitlist position for a full hike. |
+| HikerFacade: added getProfile(hikerId) | To get the information for the full profile since no existing query returned phone, address, or emergency contact. |
+| HikerFacade: added findIdByEmail(email) | Allows an admin to find a hiker by email. |
+| HikerFacadeImpl.updateHiker applies organizerLevel only when provided | Prevents a hiker from changing their organizing level. |
+| AuthenticationFacade: added grantRole and revokeRole | Promotion and demotion of a hiker must update the login role used by SecurityConfig. |
+| Added String.toAddressDto(), the reverse of toProfileAddress() | The stored address is one string, but the profile form edits street, unit, city, and postal code separately. |
 
 ## Architecture Justification
 
@@ -73,17 +116,12 @@ The authenticated user endpoint returns only the information needed by the front
 
 ## User Experience Design
 
-### User Interface Wireframe 
 
-### Storyboards
-
-#### Sign In 
-
-#### Sign Out
+### User Interface Wireframe and Storyboards:
+Includes the Sign In, Sign Out, and Sign Up for Hike storyboards:
+![Storyboard Design](images/wireframes&storyboards.png)
 
 #### Create Hike
-
-#### Sign Up for Hike
 
 ## Bonus feature: Hiking map
 
