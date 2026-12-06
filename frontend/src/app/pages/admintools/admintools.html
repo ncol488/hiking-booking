@@ -1,0 +1,32 @@
+<h1>Admin Tools</h1>
+
+@if (allowed) {
+<p>
+  These actions normally run automatically on a schedule. Use these buttons to run them now.
+</p>
+
+@if (message()) {
+<p class="error" role="alert">{{ message() }}</p>
+}
+@if (success()) {
+<p class="success" role="status">{{ success() }}</p>
+}
+
+<section class="trigger">
+  <h2>Close Hikes</h2>
+  <p>Closes every open or full hike whose registration deadline has passed.</p>
+  <button type="button" (click)="closeHikes()" [disabled]="running() !== null">
+    {{ running() === 'close' ? 'Closing Hikes...' : 'Close Hikes' }}
+  </button>
+</section>
+
+<section class="trigger">
+  <h2>Send Hike Reminders</h2>
+  <p>Emails every confirmed hiker for hikes taking place tomorrow, with a weather warning if rain or snow is forecast.</p>
+  <button type="button" (click)="sendReminders()" [disabled]="running() !== null">
+    {{ running() === 'reminders' ? 'Sending Reminders...' : 'Send Reminders' }}
+  </button>
+</section>
+} @else {
+<p class="error" role="alert">Only administrators can use the admin tools. Please sign in with an administrator account.</p>
+}

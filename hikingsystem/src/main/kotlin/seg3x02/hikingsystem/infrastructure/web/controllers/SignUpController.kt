@@ -3,7 +3,6 @@ package seg3x02.hikingsystem.infrastructure.web.controllers
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
-import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -50,8 +49,13 @@ class SignUpController(
         return ResponseEntity.noContent().build()
     }
 
+    // The use cases report a failed precondition (already signed up, hike closed, skill too low, not your sign-up...)
+    // with IllegalArgumentException/IllegalStateException; return their message to the UI instead of a bare 500.
+    @ExceptionHandler(IllegalArgumentException::class, IllegalStateException::class)
+    fun handleInvalidSignUp(ex: RuntimeException): ResponseEntity<ErrorResponse> =
+        ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ErrorResponse(ex.message ?: "The request could not be completed."))
+
     private fun hikerIdOf(user: UserDetailsImpl): UUID =
         user.hikerId ?: throw IllegalStateException("This account has no hiker profile")
-        
-
 }

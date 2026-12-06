@@ -26,5 +26,6 @@ data class BrowseHikeResultDto(
     val difficulty: SkillLevel,
     val organizerName: String,
     val remainingSpots: Int,
-    val matchesSkillLevel: Boolean? = null,
+    val matchesSkillLevel: Boolean? = null,   // highlight: hike is at the hiker's level or one above (null for visitors)
+    val canSignUp: Boolean? = null,           // Sign Up rule: active member and hike at most one level above (null for visitors)
 )

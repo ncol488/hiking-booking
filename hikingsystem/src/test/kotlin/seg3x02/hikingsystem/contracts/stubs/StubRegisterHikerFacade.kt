@@ -101,4 +101,8 @@ class StubRegisterHikerFacade : HikerFacade {
     fun findHikerByEmail(email: String): RegisteredHikerRecord? = profilesByEmail[email]
 
     fun hasLiabilityWaiver(email: String): Boolean = profilesByEmail[email]?.hasLiabilityWaiver == true
+
+    // Update Hiker profile queries (not used by these contracts)
+    override fun getProfile(hikerId: UUID): seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto? = null
+    override fun findIdByEmail(email: String): UUID? = null
 }

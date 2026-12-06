@@ -83,6 +83,29 @@ cd frontend
 npm test
 ```
 
+
+## Manual scheduler triggers
+
+The Close Hike and Send Hike Reminder use cases are normally triggered automatically by Spring schedulers.
+
+For testing and demonstrations, an administrator can trigger them manually through the following endpoints.
+
+### Close expired hikes
+
+```bash
+curl -X POST \
+  -u admin@carhms.example:Admin#2026 \
+  http://localhost:8080/api/admin/triggers/close-hikes
+```
+
+### Send Hike Reminders
+
+```bash
+curl -X POST \
+  -u admin@carhms.example:Admin#2026 \
+  http://localhost:8080/api/admin/triggers/hike-reminders
+```
+
 ## Test accounts
 
 | Role | Email | Password | Notes |

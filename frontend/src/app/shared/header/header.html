@@ -19,6 +19,7 @@
         Browse Hikes
       </a>
 
+      <!-- Hikers (administrator accounts have no hiker profile) -->
       @if (auth.isSignedIn() && !auth.hasRole('ADMINISTRATOR')) {
         <a
           routerLink="/my-sign-ups"
@@ -35,13 +36,48 @@
           My Profile
         </a>
       }
-      @if (auth.hasRole('ADMINISTRATOR')) {
+
+      @if (auth.hasRole('HIKING_ORGANIZER')) {
         <a
-          routerLink= "/admin/hikers"
+          routerLink="/createhike"
           routerLinkActive="text-decoration-underline"
           class="nav-link text-white fw-bold px-0"
         >
-          Admin
+          Create Hike
+        </a>
+      }
+
+      @if (auth.hasRole('HIKING_ORGANIZER') || auth.hasRole('ADMINISTRATOR')) {
+        <a
+          routerLink="/cancelhike"
+          routerLinkActive="text-decoration-underline"
+          class="nav-link text-white fw-bold px-0"
+        >
+          Cancel Hike
+        </a>
+      }
+
+      @if (auth.hasRole('ADMINISTRATOR')) {
+        <a
+          routerLink="/trailusagereport"
+          routerLinkActive="text-decoration-underline"
+          class="nav-link text-white fw-bold px-0"
+        >
+          Trail Usage Report
+        </a>
+        <a
+          routerLink="/admin/hikers"
+          routerLinkActive="text-decoration-underline"
+          class="nav-link text-white fw-bold px-0"
+        >
+          Update Hiker
+        </a>
+        <a
+          routerLink="/admin"
+          routerLinkActive="text-decoration-underline"
+          class="nav-link text-white fw-bold px-0"
+        >
+          Admin Tools
         </a>
       }
     </nav>

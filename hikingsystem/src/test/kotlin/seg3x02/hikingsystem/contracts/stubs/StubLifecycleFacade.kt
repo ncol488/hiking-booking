@@ -64,6 +64,10 @@ class StubCreateHikeHikerFacade : HikerFacade {
 
     override fun getEmail(hikerId: UUID): String =
         throw UnsupportedOperationException("Hiker email lookup is outside this contract")
+
+    // Update Hiker profile queries (not used by these contracts)
+    override fun getProfile(hikerId: UUID): seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto? = null
+    override fun findIdByEmail(email: String): UUID? = null
 }
 
 // temporary stand-in for HikeFacadeImpl: create and close use the repository and factory stubs

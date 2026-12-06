@@ -14,7 +14,7 @@ import java.util.UUID
 class CancelSignUpImpl(
     private var hikeFacade: HikeFacade,
     private var signUpFacade: SignUpFacade,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock,
     ): CancelSignUp {
         
          override fun listMySignUps(hikerId: UUID): List<MySignUpDto> =

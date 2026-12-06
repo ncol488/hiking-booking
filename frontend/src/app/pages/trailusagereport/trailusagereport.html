@@ -1,0 +1,44 @@
+<h1>Trail Usage Report</h1>
+@if (!allowed) {
+<p class="error" role="alert">Only administrators can view trail usage reports. Please sign in with an administrator account.</p>
+}
+@else if (report(); as r) {
+<section class="report-results">
+  <h2>Report Summary</h2>
+  <ul>
+    <li>Number of Hikes: {{ r.totalHikes }}</li>
+    <li>Number of Participants: {{ r.totalParticipants }}</li>
+    <li>Number of Cancelled Hikes: {{ r.cancelledHikesCount }}</li>
+  </ul>
+  <button type="button" (click)="resetReport()">New Report</button>
+</section>
+} @else {
+<form [formGroup]="reportForm" (ngSubmit)="createReport()">
+  @if (message()) {
+  <p class="error" role="alert">{{ message() }}</p>
+  }
+
+  <label for="trailId">Trail:</label>
+  <select id="trailId" formControlName="trailId">
+    <option value="" disabled>
+      {{ loadingTrails() ? 'Loading trails...' : 'Select a trail...' }}
+    </option>
+    @for (trail of trails(); track trail.id) {
+    <option [value]="trail.id">
+      {{ trail.name }} ({{ trail.difficulty }})
+    </option>
+    }
+  </select>
+
+  <label for="startDate">Start Date</label>
+  <input id="startDate" type="date" formControlName="startDate" />
+
+  <label for="endDate">End Date</label>
+  <input id="endDate" type="date" formControlName="endDate" />
+
+  <button type="submit" [disabled]="reportForm.invalid || loading()">
+    {{ loading() ? 'Creating Report...' : 'Create Report' }}
+  </button>
+</form>
+}
+

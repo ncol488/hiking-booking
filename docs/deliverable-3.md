@@ -6,11 +6,13 @@
 
 **Project:** Cairn Hiking Event Management System (CAR-HMS)
 
+**Date:** December 6, 2026
+
 **Course:** SEG 3102, Fall 2026
 
-**Deliverable:** 3 — Infrastructure and complete system
+**Professor** Boqi Chen
 
-**Date:** December 6, 2026
+**Deliverable:** 3 — Infrastructure and complete system
 
 | Name               | GitHub username | Student number |
 | ------------------ | --------------- | -------------: |
@@ -38,12 +40,12 @@ This document presents the domain design of the Cairn Hiking Event Management Sy
 ## Assumptions
 
 ### Authentication
-Authentication and authorization: Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
-
+- **Registration:** Hiker registration is publicly accessible because users must be able to create an account before they can authenticate and sign in to the system.
 - **Ownership:** The hiker is always taken from the signed-in user, never from the URL or request body. A hiker can only view or change their own profile and sign-ups.
 
 ### Browse Hikes
 - **Skill rule:** A hiker may sign up for a hike at most one level above their skill level, so hikes at or below their level are allowed (e.g., an intermediate hiker can sign up for beginner, intermediate, and expert hikes).
+- **Highlighting:** Browse Hikes shows all open hikes and highlights those at the hiker's level or one level above, as specified by the Browse Hikes contract. Easier hikes are not highlighted, but their Sign up button stays enabled (each result also carries a separate `canSignUp` flag that follows the Sign Up rule).
 
 ### Sign Up / Cancel Sign-Up
 - My Sign-ups shows only active sign-ups on hikes that still accept cancellations (open or full, so the registration deadline hasn't passed).
@@ -58,6 +60,15 @@ Authentication and authorization: Hiker registration is publicly accessible beca
 - Demotion of a hiker keeps the certification on file: the certification is a credential, while the organizer level is a permission.
 - Administrator accounts have no hiker profile, so administrators cannot sign up for hikes or have a hiker profile.
 
+### Create Hike
+- The organizer is always the signed-in user, and the duration is entered in hours (in half-hour steps).
+
+### Cancel Hike
+- The page lists the same hikes as Browse Hikes. An organizer can cancel only their own hikes. Cancelling an already-cancelled or started hike is rejected.
+
+### Trail Usage Report
+- Only confirmed sign-ups count as participants. Both dates in the range are included. A trail with no hikes returns zeros.
+
 ## Changes to the Domain and Application Layers
 
 ### Application Layer
@@ -70,6 +81,7 @@ Authentication and authorization: Hiker registration is publicly accessible beca
 | New DTOs SignUpResultDto and MySignUpDto | Shows the results for Sign Up and the My Sign-ups list. |
 | UpdateHiker: added getProfile, findHikerIdByEmail, and updateHikerAsAdmin | A query to prefill the profile form (updateHiker is a command and returns no data); allows an admin to look up a hiker by email and update the hiker. |
 | UpdateHikerImpl now takes AuthenticationFacade and Clock | To check role changes and check certification expiry. |
+| BrowseHikeResultDto: added canSignUp | The Browse page enables the Sign up button by the Sign Up rule (active member, at most one level above), while matchesSkillLevel keeps the contract's highlighting rule. |
 
 ### Domain Layer
 
@@ -111,6 +123,16 @@ Access to protected API endpoints is restricted through Spring Security. This pr
 The authenticated user endpoint returns only the information needed by the frontend, such as the user's email, roles, and associated hiker ID. Password hashes are never included in responses sent to the frontend. Additionally, ownership and authorization checks are enforced in situations where a request concerns a specific hiker. For instance, a hiker should not be permitted to retrieve or modify another hiker's private profile information because they both have the HIKER role. 
 
 ### Unavailability of External Services
+CAR-HMS depends on external services for weather information and email delivery. To prevent these services from becoming single points of failure, the application accesses them through interfaces in the application layer. The infrastructure layer provides the concrete implementations, including the Open-Meteo weather adapter and the Spring email adapter. This keeps the application logic independent from a specific external provider.
+
+The weather adapter is designed to fail gracefully. If Open-Meteo cannot be reached, times out, returns an error, or does not provide a valid forecast, the adapter logs the failure and returns `null`. The Send Hike Reminder use case continues and sends the reminder without a weather warning. Therefore, a temporary weather-service outage does not prevent hikers from receiving the rest of the reminder information.
+
+Email delivery is also treated as an external service that may be unavailable. If the configured SMTP service fails, the email adapter catches the exception and logs a warning instead of propagating the failure back to the application use case. As a result, operations such as cancelling a hike are not rolled back simply because a notification email could not be sent.
+
+NCC trail information is implemented using a replicated data source. A bundled JSON file contains the trail records used by the system, and an infrastructure import service reads this replicated NCC data and updates the trail database when the application starts. This avoids coupling the domain and application layers to the NCC data source and provides a predictable data source for testing and demonstrations.
+
+These mechanisms improve system availability by allowing the core application to continue operating when an external service is temporarily unavailable.
+
 
 ### Concurrency and Deployment Architecture Style
 
@@ -119,9 +141,10 @@ The authenticated user endpoint returns only the information needed by the front
 
 ### User Interface Wireframe and Storyboards:
 Includes the Sign In, Sign Out, and Sign Up for Hike storyboards:
-![Storyboard Design](images/wireframes&storyboards.png)
+![Storyboard Design](images/wireframes-storyboards.png)
 
 #### Create Hike
+![Create_Hike_Storyboard.png](images/Create_Hike_Storyboard.png)
 
 ## Bonus feature: Hiking map
 

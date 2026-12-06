@@ -13,7 +13,7 @@ import java.time.Clock
 class UpdateHikerImpl(
     private var hikerFacade: HikerFacade,
     private val authenticationFacade: AuthenticationFacade,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val clock: Clock,
     ): UpdateHiker {
     override fun updateHiker(hikerId: UUID, hikerInfo: UpdateHikerDto): Boolean {
         validatePreconditions(hikerInfo)

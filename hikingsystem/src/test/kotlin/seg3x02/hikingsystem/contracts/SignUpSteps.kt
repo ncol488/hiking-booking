@@ -34,7 +34,7 @@ class SignUpSteps {
     private val facades = StubHikeAndHikerFacade(repository)
     private val signUpFacade = InMemorySignUpFacade(facades, factory, repository, emitter)
     private val signUpForHike = SignUpForHikeImpl(facades, facades, signUpFacade)
-    private val cancelSignUp = CancelSignUpImpl(facades, signUpFacade)
+    private val cancelSignUp = CancelSignUpImpl(facades, signUpFacade, java.time.Clock.systemDefaultZone())
     
     private val hikerId: UUID = UUID.randomUUID()
     private val hikeId: UUID = UUID.randomUUID()

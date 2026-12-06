@@ -35,7 +35,7 @@ class StubUpdateHikerFacade : HikerFacade {
         // Update domain entity attributes based on the incoming DTO
         hikers[hikerId] = existingHiker.copy(
             membershipStatus = hikerInfo.membershipStatus ?: existingHiker.membershipStatus,
-            organizerLevel = hikerInfo.organizerLevel,
+            organizerLevel = hikerInfo.organizerLevel ?: existingHiker.organizerLevel,
             leaderCertification = if (
                 hikerInfo.certificationNumber != null &&
                 hikerInfo.certificationIssueDate != null &&
@@ -77,4 +77,8 @@ class StubUpdateHikerFacade : HikerFacade {
         difficulty: SkillLevel
     ): Boolean =
         throw UnsupportedOperationException("Organizer qualification is outside this contract")
+
+    // Update Hiker profile queries (not used by these contracts)
+    override fun getProfile(hikerId: UUID): seg3x02.hikingsystem.application.dtos.queries.UpdateHikerDto? = null
+    override fun findIdByEmail(email: String): UUID? = null
 }

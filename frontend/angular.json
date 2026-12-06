@@ -60,7 +60,6 @@
             "production": {
               "buildTarget": "frontend:build:production"
             },
-            "options": { "proxyConfig": "proxy.conf.json" },
             "development": {
               "buildTarget": "frontend:build:development"
             }

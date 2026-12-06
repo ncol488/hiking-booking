@@ -12,6 +12,8 @@ import seg3x02.hikingsystem.application.usecases.CancelHike
 import seg3x02.hikingsystem.application.usecases.CancelSignUp
 import seg3x02.hikingsystem.application.usecases.CloseHike
 import seg3x02.hikingsystem.application.usecases.CreateHike
+import seg3x02.hikingsystem.application.usecases.GenerateTrailUsageReport
+import seg3x02.hikingsystem.application.usecases.implementation.GenerateTrailUsageReportImpl
 import seg3x02.hikingsystem.application.usecases.RegisterHiker
 import seg3x02.hikingsystem.application.usecases.SendHikeReminder
 import seg3x02.hikingsystem.application.usecases.SignUpForHike
@@ -109,8 +111,13 @@ class DomainConfig {
         tx.wrap<RegisterHiker>(RegisterHikerImpl(hikerFacade))
 
     @Bean
-    fun updateHiker(tx: UseCaseTransactions, hikerFacade: HikerFacade,authenticationFacade: AuthenticationFacade,): UpdateHiker =
-        tx.wrap<UpdateHiker>(UpdateHikerImpl(hikerFacade,authenticationFacade))
+    fun updateHiker(
+        tx: UseCaseTransactions,
+        hikerFacade: HikerFacade,
+        authenticationFacade: AuthenticationFacade,
+        clock: Clock,
+    ): UpdateHiker =
+        tx.wrap<UpdateHiker>(UpdateHikerImpl(hikerFacade, authenticationFacade, clock))
 
     @Bean
     fun createHike(
@@ -144,8 +151,8 @@ class DomainConfig {
         tx.wrap<SignUpForHike>(SignUpForHikeImpl(hikerFacade, hikeFacade, signUpFacade))
 
     @Bean
-    fun cancelSignUp(tx: UseCaseTransactions, hikeFacade: HikeFacade, signUpFacade: SignUpFacade): CancelSignUp =
-        tx.wrap<CancelSignUp>(CancelSignUpImpl(hikeFacade, signUpFacade))
+    fun cancelSignUp(tx: UseCaseTransactions, hikeFacade: HikeFacade, signUpFacade: SignUpFacade, clock: Clock): CancelSignUp =
+        tx.wrap<CancelSignUp>(CancelSignUpImpl(hikeFacade, signUpFacade, clock))
 
     @Bean
     fun sendHikeReminder(
@@ -160,6 +167,10 @@ class DomainConfig {
         tx.wrap<SendHikeReminder>(
             SendHikeReminderImpl(hikeFacade, signUpFacade, hikerFacade, trailFacade, weatherService, emailService),
         )
+
+    @Bean
+    fun generateTrailUsageReport(tx: UseCaseTransactions, reportingFacade: ReportingFacade):
+            GenerateTrailUsageReport = tx.wrap<GenerateTrailUsageReport>(GenerateTrailUsageReportImpl(reportingFacade))
 
     @Bean
     @Fallback

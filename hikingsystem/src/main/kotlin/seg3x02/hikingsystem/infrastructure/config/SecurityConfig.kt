@@ -24,22 +24,17 @@ class SecurityConfig(private val userDetailsService: UserDetailsServiceImpl) {
             .sessionManagement { session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests { auth ->
                 auth
-                    
-                    .requestMatchers(HttpMethod.GET, "/api/hikes").permitAll()              
-                    .requestMatchers(HttpMethod.POST, "/api/hikers/register").permitAll() 
-
+                    .requestMatchers(HttpMethod.GET, "/api/hikes", "/api/trails").permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/hikers/register").permitAll()
                     .requestMatchers("/api/auth/me").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/hikers/me", "/api/hikers/me/sign-ups").hasRole("HIKER")
                     .requestMatchers(HttpMethod.PUT, "/api/hikers/me").hasRole("HIKER")
-                    
-                    .requestMatchers(HttpMethod.POST, "/api/hikes").hasRole("HIKING_ORGANIZER")         
-                    .requestMatchers("/api/hikes/*/cancel").hasAnyRole("HIKING_ORGANIZER", "ADMINISTRATOR")           
-                    
+                    .requestMatchers(HttpMethod.POST, "/api/hikes").hasRole("HIKING_ORGANIZER")
+                    .requestMatchers("/api/hikes/*/cancel").hasAnyRole("HIKING_ORGANIZER", "ADMINISTRATOR")
                     .requestMatchers(HttpMethod.POST, "/api/hikes/*/sign-ups", "/api/hikes/*/sign-ups/*/cancellation").hasRole("HIKER")
-                    
                     .requestMatchers("/api/reports/**").hasRole("ADMINISTRATOR")
                     .requestMatchers("/api/admin/**").hasRole("ADMINISTRATOR")
-                    
+                    // Deny anything not listed above, so a new endpoint must be given a rule explicitly.
                     .anyRequest().denyAll()
             }
             .httpBasic { basic -> basic.authenticationEntryPoint(unauthorized) }

@@ -20,7 +20,8 @@ export interface BrowseHikeResult {
   difficulty: SkillLevel;
   organizerName: string;
   remainingSpots: number;
-  matchesSkillLevel: boolean | null; // null for visitors
+  matchesSkillLevel: boolean | null; // highlight: at the hiker's level or one above (null for visitors)
+  canSignUp: boolean | null;         // hiker may sign up: active member, at most one level above (null for visitors)
 }
 
 /** Query params for GET /api/hikes. The viewer's identity comes from the auth header, not here. */
@@ -28,4 +29,18 @@ export interface HikeSearch {
   trail?: string;
   date?: string;                 // "yyyy-MM-dd" from <input type="date">
   difficulty?: SkillLevel | '';
+}
+
+export interface CreateHikeRequest {
+  title: string;
+  description: string;
+  trailId: string;
+  startDateTime: string;         // "2026-12-20T09:00" from <input type="datetime-local">
+  durationHours: number;
+  registrationDeadline: string;  // same format as startDateTime
+  capacity: number;
+}
+
+export interface CreatedHike {
+  hikeId: string;
 }
