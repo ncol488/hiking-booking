@@ -258,7 +258,7 @@ Generative AI tools were used to sanity-check consistency across the project, as
 
 ## Demonstration
 
-Link to demonstration video: [CAR-HMS demo (Google Drive)](https://drive.google.com/file/d/1lp4xepf8SaKzlJc6g5lfMUp3hcg7WBdb/view?usp=sharing)
+Link to demonstration video: [CAR-HMS demo (Google Drive)](https://drive.google.com/file/d/1q2KqHMJulpzWEpPr6irExzpWjlRMnZqw/view?usp=sharing)
 
 ## References
 
