@@ -27,6 +27,8 @@
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/@fontsource-variable/fraunces/soft.css",
+              "node_modules/@fontsource-variable/source-sans-3/index.css",
               "src/styles.css"
             ]
           },

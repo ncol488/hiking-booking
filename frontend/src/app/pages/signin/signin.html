@@ -3,8 +3,8 @@
 
 <p class="text-body-secondary mb-4">Sign in to your Cairn Hiking Club account to join or manage hikes.</p>
 
-  @if (message) {
-    <div class="alert alert-danger" role="alert">{{ message }}</div>
+  @if (message()) {
+    <div class="alert alert-danger" role="alert">{{ message() }}</div>
   }
 
   <form (ngSubmit)="signIn()" #form="ngForm" novalidate>
@@ -26,8 +26,8 @@
     </div>
 
     <div class="d-grid">
-      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || loading">
-        @if (loading) {
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || loading()">
+        @if (loading()) {
           <span class="spinner-border spinner-border-sm me-1"></span> Signing in…
         } @else {
           Sign In

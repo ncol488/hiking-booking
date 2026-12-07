@@ -1,31 +1,3 @@
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  padding: 0.75rem 1.5rem;
-  background: #2f5d3a;
-  color: #fff;
-}
-
-.app-header a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.brand {
-  font-weight: 700;
-  font-size: 1.25rem;
-}
-
-nav {
-  display: flex;
-  gap: 1rem;
-}
-
-nav a.active {
-  text-decoration: underline;
-}
-
 .app-main {
   max-width: 960px;
   margin: 0 auto;

@@ -9,7 +9,7 @@ input {
     padding: 8px;
 }
 
-button:displayed {
+button:disabled {
     cursor: not-allowed;
 }
 

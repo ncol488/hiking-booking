@@ -2,7 +2,10 @@ package seg3x02.hikingsystem.infrastructure.persistence.signup
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EntityManager
 import jakarta.persistence.Id
+import jakarta.persistence.LockModeType
+import jakarta.persistence.PersistenceContext
 import jakarta.persistence.Table
 import jakarta.persistence.Version
 import org.springframework.data.jpa.repository.JpaRepository
@@ -11,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional
 import seg3x02.hikingsystem.domain.notification.entities.SignUp
 import seg3x02.hikingsystem.domain.notification.entities.SignUpStatus
 import seg3x02.hikingsystem.domain.notification.repositories.SignUpRepository
+import seg3x02.hikingsystem.infrastructure.persistence.hike.HikeJpaEntity
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -48,10 +52,14 @@ interface SignUpJpaRepository : JpaRepository<SignUpJpaEntity, UUID> {
 class SignUpRepositoryAdapter(
     private val jpa: SignUpJpaRepository,
 ) : SignUpRepository {
+    @PersistenceContext
+    private lateinit var entityManager: EntityManager
+
     @Transactional
     override fun save(signUp: SignUp) {
         val existing = jpa.findById(signUp.id).orElse(null)
         if (existing == null) {
+           entityManager.find(HikeJpaEntity::class.java, signUp.hikeId, LockModeType.OPTIMISTIC_FORCE_INCREMENT)
             jpa.saveAndFlush(
                 SignUpJpaEntity(
                     id = signUp.id,

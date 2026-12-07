@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthenticationService } from "../../authentication-service";
@@ -18,27 +18,28 @@ export class Signin {
 
     email = '';
     password = '';
-    message = '';
-    loading = false;
+    // Signals, so the page redraws when a sign-in fails (the app runs without zone.js).
+    readonly message = signal('');
+    readonly loading = signal(false);
 
     signIn(): void {
-        this.message = '';
+        this.message.set('');
         if (!this.email.trim() || !this.password) {
-            this.message = 'Please enter your email and password.';
+            this.message.set('Please enter your email and password.');
             return;
         }
 
-        this.loading = true;
+        this.loading.set(true);
 
         this.authenticationService.signIn(this.email, this.password).subscribe({
         next: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.password = '';
        
       },
       error: (err: HttpErrorResponse) => {
-        this.loading = false;
-        this.message = err.status === 401 ? 'Invalid email or password.' : 'Could not sign in. Please try again.';
+        this.loading.set(false);
+        this.message.set(err.status === 401 ? 'Invalid email or password.' : 'Could not sign in. Please try again.');
       },
     });
   }

@@ -38,7 +38,7 @@ describe('Signin', () => {
 
         component.signIn();
 
-        expect(component.message).toBe(
+        expect(component.message()).toBe(
             'Please enter your email and password.'
         );
     });
@@ -73,6 +73,6 @@ describe('Signin', () => {
             { message: 'Unauthorized' },
             { status: 401, statusText: 'Unauthorized' }
         );
-        expect(component.message).toBe('Invalid email or password.');
+        expect(component.message()).toBe('Invalid email or password.');
     });
 });
